@@ -2823,37 +2823,57 @@
         logicDescription: "不是一次 Prompt 生成一张图片，而是把用户意图、参数状态、生成任务与选择结果串成连续设计过程。",
         logicInitial: "G",
         mermaid: `flowchart TB
-          U([草图与设计意图]) --> P[参数化表达]
-          H[(历史状态与素材)] --> P
-          P --> G[生成任务编排]
-          G --> M{模型与策略选择}
-          M --> C[多方案产出]
-          C --> S{用户比较与选择}
-          B[人机控制边界] -. 默认值与确认 .-> S
-          S -->|继续深化| T[继承状态再迭代]
-          T --> P
-          S -->|形成候选| O([可继续工作的方案])
-          C -. 质量样本 .-> E[生成评测]
-          E -. 调整策略 .-> G
+          U([用户输入: 意图/参考图/@引用]) --> H[Agent Panel 交互界面]
+          INT[中断/引导/会话切换] -. 控制 .-> LOOP
+          H --> LOOP{Agent Loop while tool_calls}
+          CTX[(持久化上下文)] --> LOOP
+          SKILL[(Skill库 渐进式加载)] --> LOOP
+          LOOP -->|流式输出+ask_user| H
+          H -->|确认/引导注入| CTX
+          LOOP -->|tool_call| REG[工具注册表 MCP模式]
+          REG --> DISPATCH{Dispatch 路由}
+          DISPATCH --> TOOLS[10个原子工具]
+          TOOLS -->|读写| STORE
+          STORE[(Canvas Store)]
+          STORE --> NODES[节点生命周期]
+          STORE --> EDGES[连线关系 参考图传递]
+          STORE --> VIEW[视口控制]
+          NODES --> CANVAS([无限画布 可见执行])
+          EDGES --> CANVAS
+          VIEW --> CANVAS
+          CANVAS -. 用户观察 .-> H
+          TOOLS -. tool_result 回传 .-> LOOP
+          GEN[generate_image 参考图三级回退] -. 沿连线找底图 .-> EDGES
+          TOOLS --> API[图像/视频生成API]
+          API --> ASSET[(Supabase 资产持久化)]
           classDef input fill:#e7efff,stroke:#7d9fea,color:#17233c,stroke-width:1px;
-          classDef core fill:#4f7cff,stroke:#315fb8,color:#ffffff,stroke-width:1px;
-          classDef support fill:#eef4fb,stroke:#9fb3d1,color:#405575,stroke-width:1px,stroke-dasharray:4 3;
-          classDef decision fill:#dce8ff,stroke:#4f7cff,color:#17233c,stroke-width:1px;
-          class U,O input;
-          class P,G,C,T core;
-          class H,B,E support;
-          class M,S decision;
-          click U call handleMermaidNode() "查看输入"
-          click P call handleMermaidNode() "查看参数化"
-          click H call handleMermaidNode() "查看历史状态"
-          click G call handleMermaidNode() "查看任务编排"
-          click M call handleMermaidNode() "查看模型策略"
-          click C call handleMermaidNode() "查看方案产出"
-          click S call handleMermaidNode() "查看用户选择"
-          click B call handleMermaidNode() "查看控制边界"
-          click T call handleMermaidNode() "查看迭代循环"
-          click O call handleMermaidNode() "查看业务结果"
-          click E call handleMermaidNode() "查看生成评测"`,
+          classDef agent fill:#4f7cff,stroke:#315fb8,color:#ffffff,stroke-width:1px;
+          classDef tool fill:#6c5ce7,stroke:#5a4fcf,color:#ffffff,stroke-width:1px;
+          classDef canvas fill:#00a085,stroke:#008c72,color:#ffffff,stroke-width:1px;
+          classDef data fill:#eef4fb,stroke:#9fb3d1,color:#405575,stroke-width:1px,stroke-dasharray:4 3;
+          classDef external fill:#fdcb6e,stroke:#e0b85a,color:#3d2f00,stroke-width:1px,stroke-dasharray:4 3;
+          class U,H,INT,CANVAS input;
+          class LOOP,CTX,SKILL agent;
+          class REG,DISPATCH,TOOLS,GEN tool;
+          class STORE,NODES,EDGES,VIEW canvas;
+          class API,ASSET external;
+          click U call handleMermaidNode() "查看用户输入"
+          click H call handleMermaidNode() "查看交互界面"
+          click INT call handleMermaidNode() "查看中断引导"
+          click LOOP call handleMermaidNode() "查看Agent循环"
+          click CTX call handleMermaidNode() "查看持久化上下文"
+          click SKILL call handleMermaidNode() "查看Skill库"
+          click REG call handleMermaidNode() "查看工具注册表"
+          click DISPATCH call handleMermaidNode() "查看路由"
+          click TOOLS call handleMermaidNode() "查看原子工具"
+          click GEN call handleMermaidNode() "查看图生图回退"
+          click STORE call handleMermaidNode() "查看画布状态"
+          click NODES call handleMermaidNode() "查看节点生命周期"
+          click EDGES call handleMermaidNode() "查看连线关系"
+          click VIEW call handleMermaidNode() "查看视口控制"
+          click CANVAS call handleMermaidNode() "查看可见执行"
+          click API call handleMermaidNode() "查看生成API"
+          click ASSET call handleMermaidNode() "查看资产持久化"`,
         logicNotes: {
           U: { label: "Input / Design intent", title: "草图与设计意图", description: "用户输入草图、参考方向和当前设计阶段的核心意图。", thinking: "入口要贴近设计师已有工作，而不是要求用户先学会一套复杂 Prompt 语言。", evidence: "案例呈现草图上传、参考图和自然语言意图的组合输入。" },
           P: { label: "Product layer / Control", title: "参数化表达", description: "把风格、空间、材质、强度等意图转换为可保存和调整的参数。", thinking: "参数的价值是形成稳定控制面，而不是把模型底层参数全部暴露给用户。", evidence: "案例呈现参数如何对应专业概念，以及修改后如何保留状态。" },
