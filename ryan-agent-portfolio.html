@@ -839,6 +839,9 @@
       border-radius: 12px;
       box-shadow: 0 28px 55px rgba(40,67,108,.16);
     }
+    .video-window + .video-window {
+      margin-top: 24px;
+    }
 
     .window-bar {
       display: grid;
@@ -1593,6 +1596,10 @@
               <div class="window-bar"><span class="window-dots" aria-hidden="true"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i></span><span id="window-title">Product walkthrough</span><span class="window-chapter">Full demo / 01 video</span></div>
               <div class="video-area"><video class="project-video" id="project-video" controls playsinline preload="metadata" hidden></video><div class="video-placeholder" id="video-placeholder"><div class="placeholder-content"><span class="placeholder-play" aria-hidden="true">▶</span><span class="placeholder-kicker">Full project demo</span><span class="placeholder-title" id="placeholder-title">项目完整演示视频</span></div></div></div>
             </div>
+            <div class="video-window" id="video-window-2" hidden>
+              <div class="window-bar"><span class="window-dots" aria-hidden="true"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i></span><span id="window-title-2">Product walkthrough</span><span class="window-chapter">Full demo / 02 video</span></div>
+              <div class="video-area"><video class="project-video" id="project-video-2" controls playsinline preload="metadata" hidden></video><div class="video-placeholder" id="video-placeholder-2"><div class="placeholder-content"><span class="placeholder-play" aria-hidden="true">▶</span><span class="placeholder-kicker">Full project demo</span><span class="placeholder-title" id="placeholder-title-2">项目完整演示视频</span></div></div></div>
+            </div>
           </div>
         </section>
 
@@ -1813,6 +1820,9 @@
       border: 1px solid rgba(40,67,108,.17);
       border-radius: 12px;
       box-shadow: 0 28px 55px rgba(40,67,108,.16);
+    }
+    .video-window + .video-window {
+      margin-top: 24px;
     }
 
     .window-bar {
@@ -2818,7 +2828,8 @@
         status: "可用原型 / 持续迭代",
         focus: "Agent · 可见执行 · 建筑渲染",
         stage: "#d7e8ef",
-        video: "",
+        video: "videos/gen-studio-demo-1.mp4",
+        video2: "videos/gen-studio-demo-2.mp4",
         logicTitle: "从用户一句话，到 Agent 在画布上自主完成一次渲染。",
         logicDescription: "不是给用户一个 Prompt 框，而是一个会自己操作画布的 Agent——它理解意图、读取 Skill 工作流、自主调用工具创建节点和连线、向用户确认提示词、触发生成。四层架构形成闭环：用户交互层驱动 Agent 决策层，决策层通过工具执行层操作画布状态层，画布变化实时反馈给用户。",
         logicInitial: "G",
@@ -3047,6 +3058,9 @@
     const jammateView = document.getElementById("jammate-view");
     const projectVideo = document.getElementById("project-video");
     const videoPlaceholder = document.getElementById("video-placeholder");
+    const projectVideo2 = document.getElementById("project-video-2");
+    const videoPlaceholder2 = document.getElementById("video-placeholder-2");
+    const videoWindow2 = document.getElementById("video-window-2");
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let currentProjectId = "norm-agent";
     let currentChapter = 0;
@@ -3393,6 +3407,15 @@
       projectVideo.hidden = true;
       videoPlaceholder.hidden = false;
       projectVideo.load();
+      // Reset second video too.
+      if (projectVideo2) {
+        projectVideo2.pause();
+        projectVideo2.removeAttribute("src");
+        projectVideo2.hidden = true;
+        if (videoPlaceholder2) videoPlaceholder2.hidden = false;
+        projectVideo2.load();
+      }
+      if (videoWindow2) videoWindow2.hidden = true;
     }
 
     function scrollToTarget(target) {
@@ -3643,6 +3666,16 @@
         projectVideo.setAttribute("aria-label", project.name + "完整演示视频");
         projectVideo.hidden = false;
         videoPlaceholder.hidden = true;
+      }
+      // Second video (same layout, below the first).
+      if (project.video2 && videoWindow2) {
+        videoWindow2.hidden = false;
+        setText("window-title-2", project.name + " · Product walkthrough");
+        setText("placeholder-title-2", project.name + " / 完整演示视频");
+        projectVideo2.src = project.video2;
+        projectVideo2.setAttribute("aria-label", project.name + "完整演示视频 2");
+        projectVideo2.hidden = false;
+        if (videoPlaceholder2) videoPlaceholder2.hidden = true;
       }
 
       renderLogic(project);
