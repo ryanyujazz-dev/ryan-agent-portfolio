@@ -1524,7 +1524,7 @@
 
           <nav class="projects" aria-label="项目列表">
             <a class="project-link" href="#project/norm-agent"><span class="project-number">01</span><span><span class="project-name">建筑规范<br>Agent</span><span class="project-description">从规范检索到条文引用与合规校验，完成院内真实业务闭环。</span></span><span class="project-type">Enterprise AI<br>Trust & RAG</span><span class="project-arrow" aria-hidden="true">›</span></a>
-            <a class="project-link" href="#project/gen-studio"><span class="project-number">02</span><span><span class="project-name">建筑生图<br>工作台</span><span class="project-description">把草图、参数和生成模型组织成专业用户可持续迭代的创作流程。</span></span><span class="project-type">Generative AI<br>Product Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
+            <a class="project-link" href="#project/gen-studio"><span class="project-number">02</span><span><span class="project-name">建筑生图<br>工作台</span><span class="project-description">Agent 自主在无限画布上建卡片、连线、触发生成——每一步可见、可确认、可迭代。</span></span><span class="project-type">Generative AI<br>Agentic Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
             <a class="project-link" href="#project/code-agent"><span class="project-number">03</span><span><span class="project-name">DeepSeek<br>Code Agent</span><span class="project-description">围绕计划、工具执行、过程可控、状态恢复与评测构建 Agent 工作台。</span></span><span class="project-type">Agent Harness<br>Product System</span><span class="project-arrow" aria-hidden="true">›</span></a>
             <a class="project-link" href="#project/jammate"><span class="project-number">04</span><span><span class="project-name">Jammate<br>Music Agent</span><span class="project-description">把音乐创作、动态伴奏和练习对话组织成三个可落地的 Agent 入口。</span></span><span class="project-type">AI Music<br>Agent Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
           </nav>
@@ -2807,74 +2807,100 @@
           { name: "评测与结果", title: "从失败样本追到具体原因。", description: "通过任务集和真实反馈区分检索、引用、回答与交互问题，推动上线后的持续迭代。", focus: "评测不是最后打分，而是产品迭代引擎。", detail: "案例呈现测试任务构造、失败分类、归因逻辑，以及结论如何转成下一轮产品改动。", evidence: ["评测任务集与失败分类", "一次具体问题的归因与修复", "院内使用反馈和下一轮迭代方向"] }
         ]
       },
-      "gen-studio": {
-        label: "Generative AI · Product Workflow",
-        name: "建筑生图工作台",
-        headline: "从出一张图，到完成一次设计。",
-        subheadline: "让生成模型进入专业用户可控制、可比较、可迭代的工作流。",
-        summary: "面向建筑设计场景的生成式产品，把草图、设计意图、参数控制、方案比较和多轮迭代组织为连续体验。",
-        role: "AI 产品负责人",
-        users: "院内建筑设计人员",
-        status: "院内可用 / 迭代中",
-        focus: "控制 · 比较 · 迭代",
-        stage: "#d7e8ef",
-        video: "",
-        logicTitle: "从草图输入，到可继续编辑的方案。",
-        logicDescription: "不是一次 Prompt 生成一张图片，而是把用户意图、参数状态、生成任务与选择结果串成连续设计过程。",
-        logicInitial: "G",
+      “gen-studio”: {
+        label: “Generative AI · Agentic Workflow”,
+        name: “建筑生图工作台”,
+        headline: “从一张图，到一个可以被 Agent 接管的设计流程。”,
+        subheadline: “用户描述需求，Agent 自主在无限画布上建卡片、连线、触发生成——每一步可见、可确认、可中断、可迭代。”,
+        summary: “面向建筑效果图场景的 Agent-native 工作台。工作台本身是完整的节点化生图工具（多模型生成、299条预设库、智能对齐、PPT编辑）；叠加其上的 Claude Code 式 Agent 能自主拆解任务、操作画布、确认提示词、多轮迭代。”,
+        role: “AI 产品设计 / 全栈实现”,
+        users: “建筑设计人员 / 效果图从业者”,
+        status: “可用原型 / 持续迭代”,
+        focus: “Agent · 可见执行 · 建筑渲染”,
+        stage: “#d7e8ef”,
+        video: “”,
+        logicTitle: “从用户一句话，到 Agent 在画布上自主完成一次渲染。”,
+        logicDescription: “四层架构形成闭环：用户交互层（面板控制台）驱动 Agent 决策层（工具循环 + Skill），决策层通过工具执行层（MCP注册表）操作画布状态层（节点/连线/视口），画布变化实时反馈给用户。四个反馈环让整个过程可见、可控、可迭代。”,
+        logicInitial: “G”,
         mermaid: `flowchart TB
-          U([草图与设计意图]) --> P[参数化表达]
-          H[(历史状态与素材)] --> P
-          P --> G[生成任务编排]
-          G --> M{模型与策略选择}
-          M --> C[多方案产出]
-          C --> S{用户比较与选择}
-          B[人机控制边界] -. 默认值与确认 .-> S
-          S -->|继续深化| T[继承状态再迭代]
-          T --> P
-          S -->|形成候选| O([可继续工作的方案])
-          C -. 质量样本 .-> E[生成评测]
-          E -. 调整策略 .-> G
+          U([用户输入：意图 / 参考图 / @引用]) --> H[Agent Panel · 交互界面]
+          INT[中断 / 引导 / 会话切换] -. 控制 .-> LOOP
+          H --> LOOP{Agent Loop · while tool_calls}
+          CTX[(持久化上下文<br/>llmHistoryRef)] --> LOOP
+          SKILL[(Skill 库 · 渐进式加载)] --> LOOP
+          LOOP -->|流式输出 + ask_user| H
+          H -->|确认 / 引导注入| CTX
+          LOOP -->|tool_call| REG[工具注册表 · MCP 模式]
+          REG --> DISPATCH{Dispatch 路由}
+          DISPATCH --> TOOLS[10个原子工具<br/>create_card / connect / generate<br/>search_presets / ask_user]
+          TOOLS -->|读写| STORE
+          STORE[(Canvas Store · Zustand<br/>nodes / edges / viewport)]
+          STORE --> NODES[节点生命周期<br/>创建 · 测量 · 布局 · 更新]
+          STORE --> EDGES[连线关系<br/>参考图传递]
+          STORE --> VIEW[视口控制<br/>panTo · 对齐辅助线]
+          NODES --> CANVAS([无限画布 · 可见执行])
+          EDGES --> CANVAS
+          VIEW --> CANVAS
+          CANVAS -. 用户观察 .-> H
+          TOOLS -. tool_result 回传 .-> LOOP
+          GEN[generate_image<br/>参考图三级回退] -. 沿连线找底图 .-> EDGES
+          TOOLS --> API[图像/视频生成 API]
+          API --> ASSET[(Supabase 资产持久化)]
           classDef input fill:#e7efff,stroke:#7d9fea,color:#17233c,stroke-width:1px;
-          classDef core fill:#4f7cff,stroke:#315fb8,color:#ffffff,stroke-width:1px;
-          classDef support fill:#eef4fb,stroke:#9fb3d1,color:#405575,stroke-width:1px,stroke-dasharray:4 3;
-          classDef decision fill:#dce8ff,stroke:#4f7cff,color:#17233c,stroke-width:1px;
-          class U,O input;
-          class P,G,C,T core;
-          class H,B,E support;
-          class M,S decision;
-          click U call handleMermaidNode() "查看输入"
-          click P call handleMermaidNode() "查看参数化"
-          click H call handleMermaidNode() "查看历史状态"
-          click G call handleMermaidNode() "查看任务编排"
-          click M call handleMermaidNode() "查看模型策略"
-          click C call handleMermaidNode() "查看方案产出"
-          click S call handleMermaidNode() "查看用户选择"
-          click B call handleMermaidNode() "查看控制边界"
-          click T call handleMermaidNode() "查看迭代循环"
-          click O call handleMermaidNode() "查看业务结果"
-          click E call handleMermaidNode() "查看生成评测"`,
+          classDef agent fill:#4f7cff,stroke:#315fb8,color:#ffffff,stroke-width:1px;
+          classDef tool fill:#6c5ce7,stroke:#5a4fcf,color:#ffffff,stroke-width:1px;
+          classDef canvas fill:#00a085,stroke:#008c72,color:#ffffff,stroke-width:1px;
+          classDef data fill:#eef4fb,stroke:#9fb3d1,color:#405575,stroke-width:1px,stroke-dasharray:4 3;
+          classDef external fill:#fdcb6e,stroke:#e0b85a,color:#3d2f00,stroke-width:1px,stroke-dasharray:4 3;
+          class U,H,INT,CANVAS input;
+          class LOOP,CTX,SKILL agent;
+          class REG,DISPATCH,TOOLS,GEN tool;
+          class STORE,NODES,EDGES,VIEW canvas;
+          class API,ASSET external;
+          click U call handleMermaidNode() “查看用户输入”
+          click H call handleMermaidNode() “查看交互界面”
+          click INT call handleMermaidNode() “查看中断引导”
+          click LOOP call handleMermaidNode() “查看Agent循环”
+          click CTX call handleMermaidNode() “查看持久化上下文”
+          click SKILL call handleMermaidNode() “查看Skill库”
+          click REG call handleMermaidNode() “查看工具注册表”
+          click DISPATCH call handleMermaidNode() “查看路由”
+          click TOOLS call handleMermaidNode() “查看原子工具”
+          click GEN call handleMermaidNode() “查看图生图回退”
+          click STORE call handleMermaidNode() “查看画布状态”
+          click NODES call handleMermaidNode() “查看节点生命周期”
+          click EDGES call handleMermaidNode() “查看连线关系”
+          click VIEW call handleMermaidNode() “查看视口控制”
+          click CANVAS call handleMermaidNode() “查看可见执行”
+          click API call handleMermaidNode() “查看生成API”
+          click ASSET call handleMermaidNode() “查看资产持久化”`,
         logicNotes: {
-          U: { label: "Input / Design intent", title: "草图与设计意图", description: "用户输入草图、参考方向和当前设计阶段的核心意图。", thinking: "入口要贴近设计师已有工作，而不是要求用户先学会一套复杂 Prompt 语言。", evidence: "案例呈现草图上传、参考图和自然语言意图的组合输入。" },
-          P: { label: "Product layer / Control", title: "参数化表达", description: "把风格、空间、材质、强度等意图转换为可保存和调整的参数。", thinking: "参数的价值是形成稳定控制面，而不是把模型底层参数全部暴露给用户。", evidence: "案例呈现参数如何对应专业概念，以及修改后如何保留状态。" },
-          H: { label: "Support / State", title: "历史状态与素材", description: "保留草图、参数、参考图、选中方案和历次生成结果。", thinking: "没有连续状态，每轮生成都会退化为新的随机尝试，无法支持真正的设计迭代。", evidence: "案例呈现历史轮次、版本对比和返回某一方案继续编辑。" },
-          G: { label: "Core / Orchestration", title: "生成任务编排", description: "根据任务类型组合模型、提示、参考图和生成参数。", thinking: "产品层应该屏蔽模型切换与复杂配置，让用户面对的是设计任务而不是模型菜单。", evidence: "案例呈现一次任务如何被拆成生成配置和执行步骤。" },
-          M: { label: "Decision / Strategy", title: "模型与策略选择", description: "根据草图控制、风格探索或局部修改选择不同生成策略。", thinking: "不同任务的最优模型并不相同，策略选择应由系统基于任务自动完成并允许高级用户介入。", evidence: "案例呈现两类任务如何走向不同模型或生成策略。" },
-          C: { label: "Core / Generation", title: "多方案产出", description: "在继承输入与参数状态的前提下生成可比较的多个候选方案。", thinking: "多方案不是为了增加数量，而是让用户围绕同一意图比较关键差异。", evidence: "案例呈现同一输入下的方案组、参数一致性和结果差异。" },
-          S: { label: "Human decision", title: "用户比较与选择", description: "用户标记有效方向、淘汰偏离结果，并决定继续深化或形成候选。", thinking: "模型扩展可能性，用户承担方向判断；这个节点是人机协作的核心。", evidence: "案例呈现并排比较、局部放大、标记和选中操作。" },
-          B: { label: "Guardrail / Control", title: "人机控制边界", description: "明确默认值、自动补全、人工确认和失败回退的责任边界。", thinking: "自动化过多会削弱控制感，过少又增加操作负担，因此关键决策点必须显式保留给人。", evidence: "案例呈现一次自动补全、一次人工确认和一次失败回退。" },
-          T: { label: "Loop / Iteration", title: "继承状态再迭代", description: "选中方案继承原有草图、参数和选择结果，进入下一轮调整。", thinking: "循环设计让生成产品从图片工具变成工作流，用户不必重复表达已经确认的意图。", evidence: "案例呈现选中方案后继续调参、局部修改和新一轮结果。" },
-          O: { label: "Outcome / Candidate", title: "可继续工作的方案", description: "输出不是最终效果图，而是可以进入后续设计深化的候选方向。", thinking: "产品价值应落到专业工作是否继续向前，而不只是单图是否惊艳。", evidence: "案例呈现候选方案如何被导出或进入下一设计环节。" },
-          E: { label: "Feedback / Eval", title: "生成评测", description: "围绕意图保持、参数遵循、结果可用性和工作流卡点归因。", thinking: "把主观评价拆成可复现任务，才能区分模型能力、编排策略和交互问题。", evidence: "案例呈现失败样本、用户反馈标签和一次策略调整后的对比。" }
+          U: { label: “User / Input”, title: “用户输入”, description: “用户用自然语言描述需求，上传/拖入/粘贴参考图，或用 @ 引用画布上已有图片。参考图URL注入对话上下文。”, thinking: “入口要让用户说人话——“渲染成黄昏鸟瞰效果图”，而不是填参数表单。@ 引用让用户能显式指定用哪张图，解决多轮中”用哪张做底图”的歧义。”, evidence: “用户上传建筑平面图 + 说”渲染成效果图”；或输入 @ 从画布图片列表选一张作为参考图。” },
+          H: { label: “UI / Panel”, title: “Agent Panel · 交互界面”, description: “右侧面板是用户与Agent的交互界面：流式思考展示、可折叠工具调用日志、ask_user确认卡片、参考图托盘、@引用、中断/引导按钮、历史会话切换。”, thinking: “面板不只是聊天框——它是Agent执行过程的仪表盘，用户在这里看Agent想什么、做什么、并能随时介入。”, evidence: “面板显示”正在思考…”动效 → 工具调用步骤（✓ create_text_card，可展开看详情）→ ask_user提示词确认卡片。” },
+          INT: { label: “User / Control”, title: “中断 / 引导 / 会话切换”, description: “用户随时可以：点中断停止Agent循环；输入引导指令注入当前对话（类似Codex intervene）；切换历史会话恢复完整上下文。”, thinking: “Agent不是黑盒——控制权始终在用户手里。引导不打断当前工具执行，而是在下一个LLM决策点注入。”, evidence: “执行中用户输入”强调斜向中轴”，Agent在下一步接收并修改提示词；或点中断，循环立即停止。” },
+          LOOP: { label: “Core / Agent Loop”, title: “Agent Loop · 工具循环”, description: “while(tool_calls)循环：LLM收到上下文→决定调工具→工具结果回传→LLM决定下一步→直到无tool_calls结束。Claude Code / Codex同款架构。”, thinking: “循环跑在客户端（不在服务端），这让ask_user能自然await用户回答、引导能注入pendingGuideRef、中断能通过runIdRef失效循环。这是架构的关键决策。”, evidence: “面板流式展示循环过程：思考→调工具→思考→调工具→…→最终文字回复结束。” },
+          CTX: { label: “State / Context”, title: “持久化对话上下文”, description: “llmHistoryRef累积所有user/assistant/tool消息，跨轮次持久化到localStorage（多会话）。每轮LLM调用都带完整历史。”, thinking: “上下文是Agent的记忆——没有持久化，每次刷新都失忆。多会话让用户能并行多个设计任务，每个任务独立的节点链和对话历史。”, evidence: “用户第一轮生成后刷新页面，第二轮”改成夜景”Agent记得之前的完整对话和提示词。” },
+          SKILL: { label: “Knowledge / Skill”, title: “Skill库 · 渐进式加载”, description: “4个建筑领域Skill（建筑渲染/文生图/图生视频/图反推），每个是Markdown工作流。启动只注入name+description（约50token），Agent判断相关时调read_skill读全文。”, thinking: “Skill是Agent的领域知识——不硬编码流程，而是用自然语言指导LLM按步骤调工具。渐进式加载让上下文经济。”, evidence: “用户说”渲染成效果图”→Agent读architectural-render skill→按步骤执行（ask_user→search_presets→create_cards→connect→generate）。” },
+          REG: { label: “Tool / Registry”, title: “工具注册表 · MCP模式”, description: “进程内工具注册表（name+description+inputSchema+run），listTools()返回数组喂给LLM，dispatch()路由执行。MCP数据模型但不启真MCP server。”, thinking: “MCP模式的好处：自描述、可扩展、将来想暴露给外部Claude Code用套一层MCP SDK即可。每个工具声明自己的schema，LLM和工具之间是契约关系。”, evidence: “工具调用日志显示每个工具名（create_text_card等），对应注册表里的name。” },
+          DISPATCH: { label: “Tool / Router”, title: “Dispatch路由”, description: “Agent发出tool_call→dispatch(name,args,ctx)→找到对应工具→执行run()→返回ToolResult。ask_user特殊处理（渲染问题卡片+await）。”, thinking: “路由层是Agent和画布之间的隔离层——Agent不直接操作store，而是通过工具语义化接口。这让工具可测试、可替换。”, evidence: “dispatch收到connect_nodes→调onConnect→返回”已连线”。” },
+          TOOLS: { label: “Tool / Primitives”, title: “10个原子工具”, description: “create_text_card / create_attachment_card / create_image_card / create_video_card / connect_nodes / update_node / get_canvas_state / generate_image / generate_video / search_presets / ask_user / read_skill。每个操作画布状态或调外部API。”, thinking: “工具是原子化的——Skill负责编排（先建哪个、再连哪个），工具负责执行。这样Skill可以灵活组合工具，不受硬编码流程限制。”, evidence: “一次建筑渲染：create_text_card→create_attachment_card→create_image_card→connect_nodes×2→generate_image，6个工具调用。” },
+          GEN: { label: “Tool / Generation”, title: “generate_image · 参考图三级回退”, description: “参考图解析优先级：①显式传入 ②连线关系（沿edge找preview/image节点的src）③用户本轮参考图 ④画布最近生成图。建筑图生图强制gpt-image-2保形。”, thinking: “三级回退是产品最难的设计之一——多轮迭代中”用哪张图做底图”经常断链。连线关系最可靠（和ImageNode组件用同一逻辑），兜底是画布最近生成图。”, evidence: “第一轮中断后第二轮”继续”：显式传空→ctx.refUrls空→无done图→但连线关系找到附件卡片src→正确生成。” },
+          STORE: { label: “State / Store”, title: “Canvas Store · Zustand”, description: “单一状态源：nodes（节点数组）、edges（连线数组）、viewport（视口）。所有工具通过store API操作状态。”, thinking: “单一状态源是画布产品的基础——Agent工具、用户操作、React Flow内部变更都走同一个store，保证一致性。”, evidence: “Agent调create_text_card→store.addNode()→React Flow响应式更新→画布上出现卡片。” },
+          NODES: { label: “Canvas / Lifecycle”, title: “节点生命周期”, description: “节点经过：创建（placeNode给临时位置）→渲染（React Flow测量measured.height）→布局（post-render relayout按实测尺寸重排对齐）→更新（生成结果填入src）。”, thinking: “节点高度是异步测量的——placeNode时不知道实际多高。所以用post-render relayout：等测完后按真实尺寸重排左列/右列，保证对齐不重叠。”, evidence: “多轮生成时，每轮的节点群自动排在上一轮下方，左列对齐、右列对齐、不重叠。” },
+          EDGES: { label: “Canvas / Data Flow”, title: “连线关系 · 参考图传递”, description: “连线定义了真实的参考图传递关系。generate_image沿inEdges找到source节点的src作为底图。ImageNode组件的connectedRefImages用同一逻辑。”, thinking: “把”参考图”从隐藏参数提升为画布上可见的连线——用户能直观看到数据流向，而不是猜参数。”, evidence: “参考图卡片→连线→生成卡片：用户看到数据流向，generate_image也沿这条线找到底图URL。” },
+          VIEW: { label: “Canvas / Viewport”, title: “视口控制”, description: “panTo（创建节点时画布平滑跟随）、fitToTask（以整个任务节点群bbox为中心适应窗口）、智能对齐辅助线（拖动时蓝色吸附线）。”, thinking: “视口跟随是”可见执行”体验的关键——Agent每建节点画布自动移过去。以任务整体为中心而非单个节点，避免画面跳动。”, evidence: “Agent建第3个节点时，画布自动平移让整个3节点群保持在视野中央。” },
+          CANVAS: { label: “Outcome / Visible”, title: “无限画布 · 可见执行”, description: “画布既是展示层也是状态层——Agent创建的节点/连线就是产品的真实状态。用户看到卡片一个个出现、连上、生成。”, thinking: “”看着Agent工作”是这个产品的核心体验——过程的可见性本身就是产品价值。画布不是Agent的附属品，而是Agent操作的舞台。”, evidence: “画布上：提示词卡出现→参考图卡出现→生成卡出现→连线→生成结果填入。每步配合面板工具调用日志。” },
+          API: { label: “External / Generation”, title: “图像/视频生成API”, description: “Gemini Banana（多模态参考）、gpt-image-2（OpenAI images/edits真图编辑，建筑保形）、Seedance（视频生成+异步轮询）。”, thinking: “不同场景用不同模型——建筑渲染必须保形用gpt-image-2，Banana系列只是弱参考会严重变形。模型选择由Skill指导。”, evidence: “建筑渲染skill强制model=gpt-image-2；文生图默认gemini-3-pro-image-preview。” },
+          ASSET: { label: “External / Storage”, title: “Supabase资产持久化”, description: “生成的图片/视频上传到Supabase Storage，public URL填入节点src。assets表记录用户/项目/提示词/模型元数据。”, thinking: “资产持久化让结果可追溯——每张生成图都有完整的prompt/model/参数记录，支持后续检索和复用。”, evidence: “生成完成后assets表插入记录，window dispatch asset:refresh事件刷新侧边栏。” }
         },
-        next: "code-agent",
+        next: “code-agent”,
         chapters: [
-          { name: "项目背景", title: "为什么一次生图无法进入专业流程？", description: "专业设计需要保留意图、约束与连续修改，而不是每轮重新抽取随机结果。", focus: "把“生成图片”升级为“支持设计过程”。", detail: "案例先呈现原有工具如何打断设计工作，再说明产品机会不在模型本身，而在工作流重构。", evidence: ["原始生图流程和断点", "设计师需要保留的输入与约束", "一次性结果无法复用的问题"] },
-          { name: "用户问题", title: "用户需要控制感，而不是更多按钮。", description: "草图、风格、空间意图和局部约束必须能被表达、保存和持续调整。", focus: "围绕设计决策组织交互。", detail: "案例说明不同阶段用户在决定什么，以及参数如何与这些决策对应。", evidence: ["从草图到方案的真实用户旅程", "关键参数与专业语言的映射", "用户需要回退、比较和继续编辑的节点"] },
-          { name: "产品目标", title: "稳定地产生可继续工作的方案。", description: "目标从单张图片质量扩展到意图保持、可控程度、迭代效率与结果可比较性。", focus: "用工作流指标替代单图审美判断。", detail: "评测既看结果，也看用户能否更快到达可继续深化的设计状态。", evidence: ["意图保持与参数遵循标准", "方案比较和选择效率", "用户完成一轮迭代的成本"] },
-          { name: "核心方案", title: "草图、参数、生成、比较、再迭代。", description: "把模型能力拆进连续步骤，让每轮生成都继承已有意图和用户选择。", focus: "产品编排比单次 Prompt 更关键。", detail: "案例呈现输入、状态、生成任务、结果管理和再编辑如何构成闭环。", evidence: ["端到端生成工作流", "参数状态如何跨轮次保留", "多方案对比与选中后继续迭代"] },
-          { name: "关键决策", title: "哪些交给模型，哪些必须留给人？", description: "模型负责扩展可能性，用户保留方向选择、约束确认和最终判断。", focus: "把人机协作边界做进界面。", detail: "案例说明自动化程度、默认值、人工确认点和生成失败后的恢复方式。", evidence: ["模型自动补全与人工控制的边界", "关键参数的默认策略", "失败结果的回退与重试机制"] },
-          { name: "评测与结果", title: "用真实创作反馈推动产品迭代。", description: "院内可用后，围绕生成质量、控制难度和工作流卡点持续收集失败案例。", focus: "从“好不好看”走向可归因评测。", detail: "案例呈现如何把主观反馈转成可复现任务，再定位到模型、参数或交互问题。", evidence: ["真实用户试用反馈", "典型失败案例与归因", "尚未正式上线的边界和后续计划"] }
+          { name: “项目背景”, title: “当生图工具无法进入专业流程，Agent 能做什么？”, description: “一次性Prompt出一张图的模式，无法满足建筑设计需要的连续控制、参考图管理和多轮迭代。产品机会不在更强的模型，而在把生成能力组织成Agent可自主执行的工作流。”, focus: “从”生成图片”升级为”Agent驱动的设计工作流”。”, detail: “案例呈现传统生图工具如何打断设计工作（每次重新描述、参考图丢失、无法基于上轮结果迭代），再说明本产品如何用Agent+无限画布重构整个流程。”, evidence: [“传统生图断点：需求描述→出图→不满意→从头再来”, “建筑师核心诉求：保形渲染（平面图→效果图，形体不能变形）”, “产品判断：过程可见性+可迭代性>单图质量”] },
+          { name: “用户问题”, title: “用户要的是”说一句话就出图”，还是”看着Agent一步步操作”？”, description: “专业用户需要的不是黑盒魔法，而是可控、可见、可干预的执行过程——确认提示词、看到参考图怎么用、能中途纠偏。”, focus: “围绕”可见执行”和”人机协作”设计交互。”, detail: “案例说明用户在不同阶段需要什么：意图表达（说人话）、过程可见（看着Agent操作）、关键确认（提示词确认）、中途干预（引导/中断）、结果迭代（基于上轮继续）。”, evidence: [“用户说”渲染成效果图”而非写Prompt——Agent自动问清光照/风格/视角”, “提示词确认环节：用户看到完整提示词并可修改后Agent才生成”, “中途引导：执行中说”强调中轴线”，Agent接收并调整”] },
+          { name: “产品目标”, title: “让Agent像一个懂建筑渲染的助手一样操作画布。”, description: “构建Claude Code式Agent架构（工具循环+Skill工作流），让Agent自主完成”理解需求→检索预设→扩写提示词→建节点→连线→生成→确认→迭代”的完整流程。”, focus: “用Agent自主性+过程可见性替代传统的”填表单等结果”。”, detail: “成功标准不是单图好不好看，而是：①Agent能否自主完成完整工作流 ②每一步是否在画布上可见 ③用户能否在中途干预 ④多轮迭代是否流畅 ⑤参考图传递是否可靠。”, evidence: [“Agent自主执行完整流程的能力（工具循环可达25步）”, “过程可见性：面板流式思考+画布实时操作+可折叠工具日志”, “人机协作：ask_user确认+中途引导+中断”] },
+          { name: “核心方案”, title: “工具循环+Skill工作流+无限画布=可见的Agent执行。”, description: “架构三层：①工具集（MCP模式的进程内注册表，10个原子工具）②Skill工作流（Markdown定义的多步流程，渐进式加载）③Agent循环（客户端while(tool_calls)循环，流式执行）。画布是执行界面，面板是交互界面。工作台本身也是完整的节点化生图工具。”, focus: “把”Agent怎么工作”做成用户能看懂的东西。”, detail: “案例呈现三层如何协同——用户说”渲染成鸟瞰夜景”→Agent读architectural-render skill→按步骤调ask_user→search_presets→create_text_card→create_attachment_card→create_image_card→connect_nodes×2→generate_image。每步在画布上可见。同时工作台支持手动建节点、预设库检索、多模型选择、PPT编辑等完整能力。”, evidence: [“工具集：create_text_card/create_attachment_card/create_image_card/connect_nodes/generate_image/search_presets/ask_user/read_skill等”, “Skill：architectural-render/text-to-image/image-to-video/image-to-prompt”, “工作台：节点系统/299条预设库/智能对齐/PPT编辑/三套主题”] },
+          { name: “关键决策”, title: “哪些交给Agent自主完成，哪些必须留给人确认？”, description: “Agent自主负责节点创建、连线、参数填写、预设检索和提示词扩写；但提示词必须经用户确认后才生成，用户可随时中断和引导。建筑图生图强制gpt-image-2保形，参考图传递用连线关系而非隐式参数。”, focus: “把人机协作边界做进工作流的每一步。”, detail: “案例说明边界设计：①提示词确认是强制步骤 ②建筑图生图强制gpt-image-2保形 ③参考图传递用连线关系（三级回退）④多轮迭代默认用最新结果做底图但支持@引用指定图 ⑤中断不丢失会话上下文（持久化）。”, evidence: [“提示词确认：defaultValue填入完整提示词，用户可改后确认”, “模型选择：建筑渲染skill强制gpt-image-2（images/edits真编辑）”, “参考图三级回退：显式传入→连线关系→用户参考图→画布最近生成图”] },
+          { name: “评测与结果”, title: “用真实建筑渲染场景验证Agent的自主性和可靠性。”, description: “围绕五个维度评测：工作流完成率、过程可见性、人机协作流畅度、多轮迭代连续性、参考图传递可靠性。开发中发现并修复了多个真实问题。”, focus: “从”能不能用”走向”能不能进入专业流程”。”, detail: “案例呈现真实测试中发现的问题和修复：①多轮对话参考图断链（连线关系回退修复）②用户确认了提示词但Agent用旧版本（defaultValue兜底修复）③多轮生成节点重叠（post-render relayout系统）④会话不持久化（多会话存储）。后续计划更多领域Skill、批量生成、团队协作。”, evidence: [“真实bug修复：参考图三级回退（连线→用户参考图→画布最近图）”, “真实bug修复：ask_user defaultValue兜底（用户未改直接确认时传回默认值）”, “后续计划：更多建筑领域Skill（室内/景观/总平）、批量生成、团队协作、MCP server化”] }
         ]
       },
       "code-agent": {
