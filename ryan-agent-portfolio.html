@@ -2857,23 +2857,23 @@
           class REG,DISPATCH,TOOLS,GEN tool;
           class STORE,NODES,EDGES,VIEW canvas;
           class API,ASSET external;
-          click U call handleMermaidNode() “查看用户输入”
-          click H call handleMermaidNode() “查看交互界面”
-          click INT call handleMermaidNode() “查看中断引导”
-          click LOOP call handleMermaidNode() “查看Agent循环”
-          click CTX call handleMermaidNode() “查看持久化上下文”
-          click SKILL call handleMermaidNode() “查看Skill库”
-          click REG call handleMermaidNode() “查看工具注册表”
-          click DISPATCH call handleMermaidNode() “查看路由”
-          click TOOLS call handleMermaidNode() “查看原子工具”
-          click GEN call handleMermaidNode() “查看图生图回退”
-          click STORE call handleMermaidNode() “查看画布状态”
-          click NODES call handleMermaidNode() “查看节点生命周期”
-          click EDGES call handleMermaidNode() “查看连线关系”
-          click VIEW call handleMermaidNode() “查看视口控制”
-          click CANVAS call handleMermaidNode() “查看可见执行”
-          click API call handleMermaidNode() “查看生成API”
-          click ASSET call handleMermaidNode() “查看资产持久化”`,
+          click U call handleMermaidNode() "查看用户输入"
+          click H call handleMermaidNode() "查看交互界面"
+          click INT call handleMermaidNode() "查看中断引导"
+          click LOOP call handleMermaidNode() "查看Agent循环"
+          click CTX call handleMermaidNode() "查看持久化上下文"
+          click SKILL call handleMermaidNode() "查看Skill库"
+          click REG call handleMermaidNode() "查看工具注册表"
+          click DISPATCH call handleMermaidNode() "查看路由"
+          click TOOLS call handleMermaidNode() "查看原子工具"
+          click GEN call handleMermaidNode() "查看图生图回退"
+          click STORE call handleMermaidNode() "查看画布状态"
+          click NODES call handleMermaidNode() "查看节点生命周期"
+          click EDGES call handleMermaidNode() "查看连线关系"
+          click VIEW call handleMermaidNode() "查看视口控制"
+          click CANVAS call handleMermaidNode() "查看可见执行"
+          click API call handleMermaidNode() "查看生成API"
+          click ASSET call handleMermaidNode() "查看资产持久化"`,
         logicNotes: {
           U: { label: “User / Input”, title: “用户输入”, description: “用户用自然语言描述需求，上传/拖入/粘贴参考图，或用 @ 引用画布上已有图片。参考图URL注入对话上下文。”, thinking: “入口要让用户说人话——“渲染成黄昏鸟瞰效果图”，而不是填参数表单。@ 引用让用户能显式指定用哪张图，解决多轮中”用哪张做底图”的歧义。”, evidence: “用户上传建筑平面图 + 说”渲染成效果图”；或输入 @ 从画布图片列表选一张作为参考图。” },
           H: { label: “UI / Panel”, title: “Agent Panel · 交互界面”, description: “右侧面板是用户与Agent的交互界面：流式思考展示、可折叠工具调用日志、ask_user确认卡片、参考图托盘、@引用、中断/引导按钮、历史会话切换。”, thinking: “面板不只是聊天框——它是Agent执行过程的仪表盘，用户在这里看Agent想什么、做什么、并能随时介入。”, evidence: “面板显示”正在思考…”动效 → 工具调用步骤（✓ create_text_card，可展开看详情）→ ask_user提示词确认卡片。” },
@@ -2904,6 +2904,823 @@
         ]
       },
       "code-agent": {
+        label: "Agent Harness · Product System",
+        name: "DeepSeek Code Agent",
+        headline: "让长任务变得可见、可控、可恢复。",
+        subheadline: "把模型、上下文、工具与状态组织成可以托付复杂工作的 Agent 产品。",
+        summary: "以 Code Agent 为载体，对标 Codex 与 Claude Code，探索 Goal、Context、Tools、Hooks、Permissions、Artifacts 与 Eval 如何协同。",
+        role: "产品设计 / 原型实现",
+        users: "开发者 / Agent 重度用户",
+        status: "工程主线持续迭代",
+        focus: "Harness · Control · Eval",
+        stage: "#dce3f2",
+        video: "",
+        logicTitle: "从任务进入，到验证完成并可恢复。",
+        logicDescription: "Agent Loop 负责执行，Harness 负责路由、上下文、权限、过程展示与失败恢复，让长任务真正可以被托付。",
+        logicInitial: "T",
+        mermaid: `flowchart TB
+          U([任务输入与工作区]) --> R{意图识别与路由}
+          R --> P[Goal 与 Plan]
+          K[(指令、代码与记忆)] --> C[Context Builder]
+          P --> C
+          C --> T[Tool Loop]
+          G[权限与安全策略] -. 检查 .-> T
+          T --> S[事件流与过程展示]
+          S --> V{验证与完成条件}
+          V -->|通过| O([Artifacts 与最终交付])
+          V -->|失败| X[恢复、重试与接续]
+          X --> C
+          S -. 运行轨迹 .-> E[Eval Harness]
+          E -. 归因与回归 .-> P
+          classDef input fill:#e7efff,stroke:#7d9fea,color:#17233c,stroke-width:1px;
+          classDef core fill:#4f7cff,stroke:#315fb8,color:#ffffff,stroke-width:1px;
+          classDef support fill:#eef4fb,stroke:#9fb3d1,color:#405575,stroke-width:1px,stroke-dasharray:4 3;
+          classDef decision fill:#dce8ff,stroke:#4f7cff,color:#17233c,stroke-width:1px;
+          class U,O input;
+          class P,C,T,S core;
+          class K,G,E,X support;
+          class R,V decision;
+          click U call handleMermaidNode() "查看任务输入"
+          click R call handleMermaidNode() "查看意图路由"
+          click P call handleMermaidNode() "查看目标计划"
+          click K call handleMermaidNode() "查看上下文来源"
+          click C call handleMermaidNode() "查看上下文构建"
+          click T call handleMermaidNode() "查看工具循环"
+          click G call handleMermaidNode() "查看权限策略"
+          click S call handleMermaidNode() "查看事件流"
+          click V call handleMermaidNode() "查看验证节点"
+          click O call handleMermaidNode() "查看最终交付"
+          click X call handleMermaidNode() "查看恢复机制"
+          click E call handleMermaidNode() "查看评测归因"`,
+        logicNotes: {
+          U: { label: "Input / Task", title: "任务输入与工作区", description: "用户给出目标，系统同时获得当前代码库、文件状态和运行环境。", thinking: "Code Agent 的入口不是孤立对话，工作区本身就是任务上下文和权限边界。", evidence: "案例呈现从指定项目目录启动、识别仓库和接收任务。" },
+          R: { label: "Decision / Routing", title: "意图识别与路由", description: "判断任务类型、风险、所需工具和是否需要计划或子任务。", thinking: "不是所有请求都进入同一条 Agent Loop；简单解释与复杂改造需要不同成本和控制强度。", evidence: "案例呈现不同任务如何被路由到解释、修复或长任务模式。" },
+          P: { label: "Core / Goal", title: "Goal 与 Plan", description: "将复杂目标拆成阶段、步骤、完成条件与可恢复状态。", thinking: "Plan 解决当前步骤，Goal 保持跨阶段方向；两者要与真实执行状态持续对齐。", evidence: "案例呈现计划生成、步骤状态更新和完成条件检查。" },
+          K: { label: "Support / Sources", title: "指令、代码与记忆", description: "汇总仓库规则、已读文件、历史决策和用户约束等上下文来源。", thinking: "上下文不是越多越好，需要明确来源、优先级和何时重建。", evidence: "案例呈现指令链、文件读取记录和会话决策如何进入上下文。" },
+          C: { label: "Core / Context", title: "Context Builder", description: "根据当前阶段选择必要信息，控制缓存命中、窗口预算与重建时机。", thinking: "Context Policy 决定 Agent 在长任务中是否稳定；它要平衡完整性、KV Cache 和恢复成本。", evidence: "案例呈现一次上下文组装、裁剪和 checkpoint 后重建。" },
+          T: { label: "Core / Execution", title: "Tool Loop", description: "模型选择工具，系统执行文件、命令、搜索和验证动作，再把结果返回下一步。", thinking: "Harness 要为工具提供统一协议、流式事件、超时和错误语义，而不是让模型直接操作环境。", evidence: "案例呈现一次 read-before-edit、文件修改和命令验证。" },
+          G: { label: "Guardrail / Permission", title: "权限与安全策略", description: "在工具执行前检查操作范围、风险和是否需要用户确认。", thinking: "权限拒绝也必须进入统一事件流，让模型和用户都理解为什么被阻止以及下一步怎么办。", evidence: "案例呈现一次允许操作、一次拒绝和替代路径。" },
+          S: { label: "Experience / State", title: "事件流与过程展示", description: "将工具开始、流式输出、文件 Diff、验证和状态变化聚合成用户可理解的过程。", thinking: "不能逐行打印日志；要按步骤动态聚合，在可见性和信息噪声之间取得平衡。", evidence: "案例呈现聚合头、文件 Diff、折叠过程和实时状态更新。" },
+          V: { label: "Decision / Validation", title: "验证与完成条件", description: "通过测试、静态检查、文件状态和 Goal 条件判断任务是否真正完成。", thinking: "模型说完成不代表完成；验证必须由可观察结果和预设条件共同决定。", evidence: "案例呈现测试运行、失败反馈和计划步骤重新打开。" },
+          O: { label: "Outcome / Delivery", title: "Artifacts 与最终交付", description: "将改动文件、Diff、测试结果和关键说明组织为可继续使用的交付物。", thinking: "最终回答应连接真实产物，而不是只总结过程；Artifacts 让结果可以被检查和复用。", evidence: "案例呈现文件合集、测试结果挂件和最终回答中的引用。" },
+          X: { label: "Recovery / Continuity", title: "恢复、重试与接续", description: "在超时、中止或失败后利用 Phase State 与 checkpoint 继续任务。", thinking: "恢复不是简单重发请求，而是重建必要状态并避免重复执行已经完成的操作。", evidence: "案例呈现用户中止后接续、失败步骤重试和状态恢复。" },
+          E: { label: "Feedback / Eval", title: "Eval Harness", description: "记录任务轨迹并区分模型、上下文、工具、权限和交互失败。", thinking: "只有能归因，成功率和失败率才会指导产品迭代，而不是成为一个孤立分数。", evidence: "案例呈现任务集、失败分类、一次归因和修复后的回归测试。" }
+        },
+        next: "jammate",
+        chapters: [
+          { name: "项目背景", title: "为什么模型会写代码，仍不等于产品可用？", description: "复杂任务中，用户无法只凭最终回答判断过程是否正确、改动是否安全、失败能否继续。", focus: "问题不在模型会不会，而在系统能不能托付。", detail: "从长任务中的不确定性切入，说明 Harness 为什么是 Agent 产品化的关键层。", evidence: ["普通聊天式代码助手的断点", "长任务中用户失去控制的时刻", "竞品 Codex / Claude Code 的关键机制"] },
+          { name: "用户问题", title: "用户需要知道 Agent 正在做什么。", description: "目标、计划、工具执行、文件改动、验证结果与阻塞状态必须持续可见。", focus: "把控制感设计成连续反馈。", detail: "案例呈现用户在等待、检查、介入和恢复时分别需要哪些信息。", evidence: ["典型复杂编码任务旅程", "关键中间状态与可见性要求", "中止、修改计划与人工接管入口"] },
+          { name: "产品目标", title: "不仅完成任务，还要完成得可解释。", description: "围绕任务成功、过程可见、权限安全、失败恢复和上下文效率建立目标体系。", focus: "把产品体验转成可评测目标。", detail: "案例说明成功不只是代码能跑，还包括用户是否理解改动和系统是否能从失败中恢复。", evidence: ["任务成功与验证标准", "过程反馈与控制指标", "权限拒绝、超时和恢复场景"] },
+          { name: "核心方案", title: "Goal、Context、Tools 与 Event Stream 协同。", description: "Agent Loop 负责执行，Harness 负责让执行稳定、可见、可控并可以持续演进。", focus: "Harness 是能力放大器，而不是限制器。", detail: "案例呈现从意图路由到计划、工具调用、状态事件、Artifacts 和最终交付的完整数据流。", evidence: ["完整 Agent Runtime 流程", "Goal / Plan / Phase State 的关系", "工具协议、Hook 与前端事件聚合"] },
+          { name: "关键决策", title: "为什么过程不是逐行打印日志？", description: "将同一步骤内的工具事件动态聚合，在保留细节的同时避免信息噪声。", focus: "让系统状态符合人的理解方式。", detail: "案例通过聚合头、文件 Diff、折叠过程和最终 Artifacts，呈现过程体验中的具体产品判断。", evidence: ["动态聚合头与事件流效果", "文件 Diff 与 Artifacts 交付形态", "中止、接续与状态恢复设计"] },
+          { name: "评测与结果", title: "从一次失败定位到模型、上下文或工具。", description: "用任务集、运行轨迹和失败分类构建 Eval Harness，支持针对性迭代。", focus: "没有归因的成功率，无法指导产品。", detail: "案例呈现一个具体失败样本如何被分解、定位、修复并重新进入回归测试。", evidence: ["评测数据集与任务类型", "失败 / 拒绝 / 超时的归因框架", "一次具体问题的修复与回归"] }
+        ]
+      }
+    };
+
+    const methodDiagramSource = `flowchart TB
+      subgraph TASK["01 · 真实任务"]
+        direction LR
+        A["用户目标"] --> B["场景与约束"]
+        B --> C["真实任务集"]
+        C --> D["成功与风险标准"]
+      end
+
+      subgraph SYSTEM["02 · 系统能力"]
+        direction LR
+        E["意图与上下文"] --> F["Agent 编排"]
+        G["模型能力"] --> F
+        H["工具与数据"] --> F
+        I["规则与权限"] --> F
+      end
+
+      D --> E
+
+      subgraph CONTROL["03 · 人机控制"]
+        direction LR
+        J["计划可见"] --> K["执行反馈"]
+        L["关键确认"] --> K
+        M["中止与恢复"] --> K
+      end
+
+      F --> K
+      K -. "人工介入" .-> F
+
+      subgraph EVIDENCE["04 · 评测证据"]
+        direction LR
+        N["结果质量"] --> R["证据包"]
+        O["运行轨迹"] --> R
+        P["用户反馈"] --> R
+        Q["失败样本"] --> R
+      end
+
+      K --> N
+      F --> O
+
+      subgraph EVALUATE["05 · 评测与决策"]
+        direction LR
+        R --> S["分层归因"]
+        S --> T["产品判断"]
+        T --> U["迭代优先级"]
+      end
+
+      U --> V{"下一轮改什么？"}
+      V -. "任务定义" .-> C
+      V -. "系统能力" .-> F
+      V -. "控制体验" .-> K
+
+      classDef primary fill:#dce8ff,stroke:#4f7cff,color:#17233c;
+      classDef system fill:#e7eef8,stroke:#7d9fea,color:#17233c;
+      classDef evidence fill:#f3f7fc,stroke:#7790b5,color:#17233c;
+      classDef decision fill:#3f6fca,stroke:#315fb8,color:#ffffff;
+
+      class A,B,C,D primary;
+      class E,F,G,H,I,J,K,L,M system;
+      class N,O,P,Q,R,S evidence;
+      class T,U,V decision;`;
+
+    const homeView = document.getElementById("home-view");
+    const workView = document.getElementById("work-view");
+    const methodView = document.getElementById("method-view");
+    const aboutView = document.getElementById("about-view");
+    const projectView = document.getElementById("project-view");
+    const jammateView = document.getElementById("jammate-view");
+    const projectVideo = document.getElementById("project-video");
+    const videoPlaceholder = document.getElementById("video-placeholder");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let currentProjectId = "norm-agent";
+    let currentChapter = 0;
+
+    const projectRoutes = {
+      customCases: {
+        jammate: {
+          title: "Jammate — AI Music Product Case Study",
+          name: "Jammate",
+          view: jammateView,
+          setup: setupJammateCase
+        }
+      }
+    };
+
+    let jammateCaseInitialized = false;
+    let jammateShadowRoot = null;
+    let jammateRenderVersion = 0;
+    let jammateLogicNotes = null;
+
+    const jammateDiagramSource = [
+      "flowchart TB",
+      "  U[用户音乐目标] --> R{选择 Agent 入口}",
+      "  R --> S[新建曲谱]",
+      "  R --> A[动态伴奏对话]",
+      "  R --> P[Practice Agent]",
+      "  S --> SC[曲谱上下文]",
+      "  SC --> SG[生成可编辑曲谱]",
+      "  A --> AC[伴奏与段落上下文]",
+      "  AC --> IR[连续意图变量]",
+      "  IR --> BP[动态 Band Plan]",
+      "  P --> PC[画像与练习历史]",
+      "  PC --> CL{是否需要澄清}",
+      "  CL -- 是 --> P",
+      "  CL -- 否 --> RT[Plan 与 Routine]",
+      "  RT --> CF{用户确认}",
+      "  CF -- 修改 --> P",
+      "  CF -- 确认 --> API[Jammate API]",
+      "  SG --> API",
+      "  BP --> API",
+      "  D[直接伴奏路径] --> API",
+      "  API --> E[Jammate Engine]",
+      "  E --> O[曲谱 / 伴奏 / 练习交付物]",
+      "  O --> H[结果与历史]",
+      "  H -. 反馈 .-> PC",
+      "  H -. 当前状态 .-> AC",
+      "  click U call handleJammateNode(\"U\")",
+      "  click R call handleJammateNode(\"R\")",
+      "  click S call handleJammateNode(\"S\")",
+      "  click A call handleJammateNode(\"A\")",
+      "  click P call handleJammateNode(\"P\")",
+      "  click SC call handleJammateNode(\"SC\")",
+      "  click AC call handleJammateNode(\"AC\")",
+      "  click PC call handleJammateNode(\"PC\")",
+      "  click IR call handleJammateNode(\"IR\")",
+      "  click BP call handleJammateNode(\"BP\")",
+      "  click CL call handleJammateNode(\"CL\")",
+      "  click RT call handleJammateNode(\"RT\")",
+      "  click CF call handleJammateNode(\"CF\")",
+      "  click API call handleJammateNode(\"API\")",
+      "  click E call handleJammateNode(\"E\")",
+      "  click O call handleJammateNode(\"O\")",
+      "  click H call handleJammateNode(\"H\")",
+      "  click D call handleJammateNode(\"D\")",
+      "  classDef entry fill:#dce8ff,stroke:#4f7cff,color:#17233c",
+      "  classDef agent fill:#e7efff,stroke:#7d9fea,color:#17233c",
+      "  classDef system fill:#eef4fb,stroke:#7790b5,color:#17233c",
+      "  classDef decision fill:#3f6fca,stroke:#315fb8,color:#ffffff",
+      "  class R,CL,CF decision",
+      "  class S,A,P entry",
+      "  class SC,AC,PC,IR,BP,RT agent",
+      "  class U,SG,API,E,O,H,D system"
+    ].join("\n");
+
+    function setupJammateCase() {
+      const mount = document.getElementById("jammate-case-root");
+      const template = document.getElementById("jammate-case-template");
+      if (!mount || !template) return;
+
+      if (jammateCaseInitialized) {
+        renderJammateDiagram();
+        return;
+      }
+
+      jammateCaseInitialized = true;
+      jammateShadowRoot = mount.shadowRoot || mount.attachShadow({ mode: "open" });
+      jammateShadowRoot.appendChild(template.content.cloneNode(true));
+      const root = jammateShadowRoot;
+
+      const entryData = {
+            score: {
+              label: "Entry 01 / Score generation",
+              title: "把“新建空白曲谱”，变成有上下文的创作起点。",
+              description: "Agent 的价值不是替用户一次性完成作品，而是把自然语言约束转换成一份可编辑、可试听、可继续修改的音乐对象。",
+              example: "“帮我生成一段 32 小节的 Bossa 练习曲，C 小调、难度中等，旋律不要太满，给即兴留出空间。”",
+              tags: ["32 bars", "Bossa", "C minor", "medium", "editable score"]
+            },
+            accompaniment: {
+              label: "Entry 02 / Dynamic accompaniment",
+              title: "把抽象的演奏意图，翻译成一条随时间变化的乐队计划。",
+              description: "用户无需理解 Pattern 或 Voicing 参数。模型负责理解段落、力度、运动感与收束方向，Engine 再把结构化意图落成钢琴、贝斯和鼓的协同演奏。",
+              example: "“前 8 小节克制一点；第二轮逐渐活跃，进入结尾前制造期待，最后 4 小节收束。变化不要突然。”",
+              tags: ["activity curve", "motion", "anticipation", "closure", "band plan"]
+            },
+            practice: {
+              label: "Entry 03 / Practice coach",
+              title: "把一次练习，从模糊想法变成可以开始的 Routine。",
+              description: "Practice Agent 主要通过对话工作。它结合用户画像、当前目标、可用时间与历史记录进行澄清，提出计划并在用户确认后连接伴奏与完成记录。",
+              example: "“我今天只有 20 分钟。上次 ii–V–I 的转位不稳，想练得更流畅一点，应该怎么安排？”",
+              tags: ["profile", "history", "clarifying", "plan proposal", "routine card"]
+            }
+          };
+      
+          const chapters = [
+            {
+              name: "起点",
+              title: "音乐生成不等于音乐产品。",
+              short: "从独立生成能力，回到用户正在完成的音乐任务。",
+              focus: "先确定 Agent 应该在哪个决策现场出现。",
+              description: "最初的问题不是能否生成 MIDI，而是如何让生成结果服务于用户正在进行的创作、伴奏和练习任务。",
+              evidence: ["三个真实任务入口的对比", "单一生成按钮无法处理的上下文差异", "从功能能力到用户闭环的重新定义"]
+            },
+            {
+              name: "入口设计",
+              title: "为什么不是一个万能聊天框？",
+              short: "不同入口拥有不同上下文、工具和交付物。",
+              focus: "让 Agent 进入工作流，而不是让工作流迁就聊天。",
+              description: "新建曲谱需要曲谱约束，伴奏调整需要当前段落和演奏状态，练习对话需要画像与历史；入口决定 Agent 应该读取什么、能做什么。",
+              evidence: ["新建曲谱中的生成入口", "伴奏页的自然语言调整入口", "Practice Coach 独立对话主流程"]
+            },
+            {
+              name: "音乐语义",
+              title: "“更有推动感”如何成为音乐变化？",
+              short: "把语言映射为连续意图和段落弧线。",
+              focus: "大模型理解意图，音乐引擎保证音乐结果。",
+              description: "将稳定性、活跃度、运动感、色彩、进入方式和收束程度等连续变量映射到 Pattern、Gesture 与 Voicing，而不是简单修改一个全局风格标签。",
+              evidence: ["一段自然语言的语义拆解", "四段 phrase arc 的动态变化", "钢琴、贝斯、鼓共享同一 Band Plan"]
+            },
+            {
+              name: "系统边界",
+              title: "为什么 Agent 不能直接接管 Engine？",
+              short: "Agent、Engine 与 API 保持平级解耦。",
+              focus: "让自然语言的灵活性，不破坏音乐生成的可测试性。",
+              description: "Agent 负责理解、规划和调用；Engine 负责确定的音乐生成；API 负责稳定协议。直接生成路径与 Agent 编排路径并行存在。",
+              evidence: ["三系统边界图", "直接伴奏与 Agent 路径对比", "结构化调用与结果回传契约"]
+            },
+            {
+              name: "人机控制",
+              title: "什么时候由 Agent 决定，什么时候必须确认？",
+              short: "预览、计划提案和确认 Gate 建立控制感。",
+              focus: "自动化的目标不是替用户做全部决定。",
+              description: "曲谱和伴奏结果需要可预览、可继续编辑；Practice Routine 在用户确认后再开始，完成记录也不应反向强制打开新的练习会话。",
+              evidence: ["计划提案与替换状态", "Routine 卡片与开始确认", "执行轨迹、失败原因和恢复入口"]
+            },
+            {
+              name: "产品化",
+              title: "为什么下一站优先是 HarmonyOS？",
+              short: "用客户端承载完整的音乐任务闭环。",
+              focus: "先跑通三入口连续体验，再扩张商业功能。",
+              description: "HarmonyOS 客户端负责对话、曲谱、播放、计时和记录提交；后端隐藏数据库路径、写入 Gate 等内部实现，并继续打通真实完成事件与练习历史。",
+              evidence: ["HarmonyOS 黑盒接口契约", "frontendUiAction 状态映射", "当前能力与下一阶段边界清单"]
+            }
+          ];
+      
+          const logicNotes = {
+            U: { label: "User intent", title: "用户音乐目标", description: "用户可能正在创作、塑造伴奏，也可能只是想知道今天该练什么。", thinking: "不能先假设用户需要生成；必须从当前任务和界面上下文判断真正意图。", evidence: "案例呈现三句相似自然语言如何从三个入口进入不同产品流程。" },
+            R: { label: "Agent routing", title: "三个 Agent 入口", description: "Agent 嵌入新建曲谱、动态伴奏与练习对话，而不是只存在于一个独立聊天页。", thinking: "入口决定可读取的上下文、可调用的工具和应返回的交付物。", evidence: "案例呈现三个入口在产品中的实际位置和触发方式。" },
+            S: { label: "Entry 01", title: "新建曲谱", description: "用户在创建新曲谱时调用 Agent，用自然语言描述曲式、长度、风格、调性与难度。", thinking: "生成结果必须落到可编辑曲谱对象，而不是停留在文本回答。", evidence: "案例呈现输入约束、生成过程和可继续编辑的曲谱结果。" },
+            A: { label: "Entry 02", title: "动态伴奏对话", description: "用户用音乐语言描述伴奏在不同段落应该怎样变化。", thinking: "产品要理解时间范围和变化方向，不能把“更活跃”粗暴处理成整曲统一加密。", evidence: "案例呈现一段对话、连续意图变量和四段 phrase arc。" },
+            P: { label: "Entry 03", title: "Practice Agent", description: "主要通过对话了解用户当前目标、可用时间、偏好与历史，再组织练习。", thinking: "练习建议必须通过澄清和用户确认变成 Routine，而不是直接自动开始。", evidence: "案例呈现 clarifying、plan proposal、routine card 和完成记录。" },
+            SC: { label: "Score context", title: "曲谱上下文", description: "包含调性、长度、风格、难度、当前曲谱状态以及用户明确约束。", thinking: "上下文必须与当前曲谱绑定，避免通用聊天遗漏结构约束。", evidence: "案例呈现生成前的约束摘要和生成后的结构对应关系。" },
+            AC: { label: "Accompaniment context", title: "伴奏与段落上下文", description: "包含当前和声、曲式、小节功能、现有伴奏状态和用户指定的变化范围。", thinking: "动态伴奏需要知道变化发生在哪里，以及进入前后的音乐关系。", evidence: "案例呈现前 8 小节、第二轮和最后 4 小节的不同意图。" },
+            PC: { label: "Practice context", title: "画像与练习历史", description: "聚合当前目标、偏好风格、重点、舒适速度、可用时长、练习模式与历史记录。", thinking: "长期上下文与请求临时信息需要分层存储，敏感信息不得进入 Agent Context。", evidence: "案例呈现画像字段、历史摘要和本次临时条件如何共同影响计划。" },
+            IR: { label: "Semantic layer", title: "连续意图变量", description: "把语言映射为 stability、activity、motion、color、closure、entrance 等连续变量。", thinking: "连续意图比固定风格标签更适合表达渐进变化，并能被解释与调试。", evidence: "案例呈现同一句话对应的变量曲线和分段变化。" },
+            BP: { label: "Performance plan", title: "动态 Band Plan", description: "把段落意图组织成钢琴、贝斯和鼓共享的演奏弧线。", thinking: "变化必须像同一支乐队协作，而不是三条轨道分别提高密度。", evidence: "案例呈现 Anchor、Dialogue、Motion、Ending 的段落计划。" },
+            CL: { label: "Dialogue control", title: "是否需要澄清", description: "当目标、时长或练习重点不足时，Practice Agent 继续提问。", thinking: "不完整信息下给出确定计划会制造虚假的个性化。", evidence: "案例呈现一次澄清问题以及补充信息前后的计划差异。" },
+            RT: { label: "Practice artifact", title: "Plan 与 Routine", description: "把对话建议变成包含目标、时长、曲目、风格和伴奏选项的可执行练习任务。", thinking: "建议必须转成可以开始、记录和复盘的产品对象。", evidence: "案例呈现 plan proposal、替换计划和 routine card。" },
+            CF: { label: "Human control", title: "用户确认", description: "关键执行前保留显式确认，Routine 不应默认自动开始。", thinking: "Agent 可以降低决策负担，但不能剥夺用户对练习和生成行为的控制。", evidence: "案例呈现预览、确认、取消和修改入口。" },
+            API: { label: "Service boundary", title: "Jammate API", description: "在 Agent、Engine 与 HarmonyOS 客户端之间提供稳定的黑盒协议。", thinking: "前端只提交产品字段，不接触数据库路径、内部 Gate 或运行环境。", evidence: "案例呈现 HarmonyOS 请求、frontendUiAction 与播放返回契约。" },
+            E: { label: "Music system", title: "Jammate Engine", description: "负责曲式分析、Pattern、Gesture、Voicing 与乐队演奏结果。", thinking: "Engine 保持独立与可测试，不承担对话、画像和 Agent 状态。", evidence: "案例呈现从结构化请求到可播放结果的生成链路。" },
+            O: { label: "Product output", title: "音乐与练习交付物", description: "最终结果可能是可编辑曲谱、动态伴奏、Routine 或完成摘要。", thinking: "Agent 的回答必须落成用户下一步可以使用的对象。", evidence: "案例呈现三类入口各自的最终界面与可继续操作。" },
+            H: { label: "Feedback loop", title: "结果与历史", description: "记录生成结果、练习完成情况与可复用的上下文，为下一次交互提供依据。", thinking: "有状态不等于存储一切；需要明确本地、长期、临时、Trace 与禁止存储的边界。", evidence: "案例呈现完成摘要、历史读回和下一次建议如何引用过去。" },
+            D: { label: "Direct path", title: "直接伴奏路径", description: "不需要 Agent 时，用户仍可通过稳定入口直接生成伴奏。", thinking: "Agent 是增强路径而不是系统单点；保留直接路径有利于稳定性、调试和渐进产品化。", evidence: "案例呈现直接生成与 Agent 编排两条路径的输入输出差异。" }
+          };
+          jammateLogicNotes = logicNotes;
+      
+          function selectEntry(key) {
+            const data = entryData[key];
+            if (!data) return;
+            root.querySelectorAll(".entry-card").forEach(function (card) {
+              const active = card.getAttribute("data-entry") === key;
+              card.classList.toggle("is-active", active);
+              card.setAttribute("aria-pressed", String(active));
+            });
+            root.getElementById("jammate-entry-label").textContent = data.label;
+            root.getElementById("jammate-entry-title").textContent = data.title;
+            root.getElementById("jammate-entry-description").textContent = data.description;
+            root.getElementById("jammate-entry-example").textContent = data.example;
+            const tags = root.getElementById("jammate-entry-tags");
+            tags.innerHTML = "";
+            data.tags.forEach(function (tag) {
+              const span = document.createElement("span");
+              span.className = "intent-chip";
+              span.textContent = tag;
+              tags.appendChild(span);
+            });
+          }
+      
+          root.querySelectorAll(".entry-card").forEach(function (card) {
+            card.addEventListener("click", function () { selectEntry(card.getAttribute("data-entry")); });
+          });
+      
+          function selectChapter(index) {
+            const chapter = chapters[index];
+            if (!chapter) return;
+            root.querySelectorAll(".chapter").forEach(function (card, cardIndex) {
+              const active = cardIndex === index;
+              card.classList.toggle("is-active", active);
+              card.setAttribute("aria-pressed", String(active));
+            });
+            root.getElementById("jammate-chapter-label").textContent = "Chapter " + String(index + 1).padStart(2, "0") + " / " + chapter.name;
+            root.getElementById("jammate-chapter-title").textContent = chapter.focus;
+            root.getElementById("jammate-chapter-description").textContent = chapter.description;
+            const list = root.getElementById("jammate-evidence-list");
+            list.innerHTML = "";
+            chapter.evidence.forEach(function (item) {
+              const li = document.createElement("li");
+              li.textContent = item;
+              list.appendChild(li);
+            });
+          }
+      
+          function renderChapters() {
+            const grid = root.getElementById("jammate-chapter-grid");
+            chapters.forEach(function (chapter, index) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "chapter";
+              button.setAttribute("aria-pressed", "false");
+              button.innerHTML = '<span class="panel-label">Chapter ' + String(index + 1).padStart(2, "0") + ' / ' + chapter.name + '</span><h3>' + chapter.title + '</h3><p>' + chapter.short + '</p>';
+              button.addEventListener("click", function () { selectChapter(index); });
+              grid.appendChild(button);
+            });
+            selectChapter(0);
+          }
+      
+          function selectLogicNode(nodeId) {
+            const note = logicNotes[nodeId];
+            if (!note) return;
+            root.getElementById("jammate-node-label").textContent = note.label;
+            root.getElementById("jammate-node-title").textContent = note.title;
+            root.getElementById("jammate-node-description").textContent = note.description;
+            root.getElementById("jammate-node-thinking").textContent = note.thinking;
+            root.getElementById("jammate-node-evidence").textContent = note.evidence;
+            root.querySelectorAll("#jammate-mermaid-diagram .node").forEach(function (node) {
+              const dataId = node.getAttribute("data-id") || "";
+              const elementId = node.id || "";
+              node.classList.toggle("is-selected", dataId === nodeId || elementId.includes("-" + nodeId + "-"));
+            });
+          }
+      
+          window.handleJammateNode = function (nodeId) { selectLogicNode(nodeId); };
+      
+          root.querySelectorAll("[data-scroll]").forEach(function (link) {
+            link.addEventListener("click", function (event) {
+              event.preventDefault();
+              const target = root.getElementById(link.getAttribute("data-scroll"));
+              if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          });
+
+      renderChapters();
+      renderJammateDiagram();
+    }
+
+    function getJammateLogicNodeId(node) {
+      if (!jammateLogicNotes) return "";
+      const elementId = node.id || "";
+      return Object.keys(jammateLogicNotes).find(function (nodeId) {
+        return elementId.includes("-" + nodeId + "-");
+      }) || "";
+    }
+
+    function prepareJammateMermaidNodes() {
+      if (!jammateShadowRoot || !jammateLogicNotes) return;
+      jammateShadowRoot.querySelectorAll("#jammate-mermaid-diagram .node").forEach(function (node) {
+        const nodeId = getJammateLogicNodeId(node);
+        const note = nodeId ? jammateLogicNotes[nodeId] : null;
+        if (!note) return;
+
+        node.setAttribute("role", "button");
+        node.setAttribute("tabindex", "0");
+        node.setAttribute("aria-label", "查看 Jammate 逻辑节点：" + note.title);
+        node.addEventListener("click", function () {
+          if (typeof window.handleJammateNode === "function") window.handleJammateNode(nodeId);
+        });
+        node.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          if (typeof window.handleJammateNode === "function") window.handleJammateNode(nodeId);
+        });
+      });
+    }
+
+    async function renderJammateDiagram() {
+      if (!jammateShadowRoot) return;
+      const host = jammateShadowRoot.getElementById("jammate-mermaid-diagram");
+      if (!host) return;
+
+      const renderVersion = ++jammateRenderVersion;
+      host.innerHTML = '<span class="mermaid-loading">Rendering interactive Jammate map…</span>';
+
+      if (!window.portfolioMermaid) return;
+
+      try {
+        const result = await window.portfolioMermaid.render("jammate-system-map-" + renderVersion, jammateDiagramSource);
+        if (renderVersion !== jammateRenderVersion || document.body.getAttribute("data-view") !== "jammate") return;
+        host.innerHTML = result.svg;
+        if (result.bindFunctions) result.bindFunctions(host);
+        prepareJammateMermaidNodes();
+        if (typeof window.handleJammateNode === "function") window.handleJammateNode("R");
+      } catch (error) {
+        console.error("Jammate diagram failed to render", error);
+        host.innerHTML = '<span class="mermaid-loading">Diagram failed to render. Please refresh the page.</span>';
+      }
+    }
+
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    }
+
+    function makeElement(tagName, className, text) {
+      const element = document.createElement(tagName);
+      if (className) element.className = className;
+      if (text) element.textContent = text;
+      return element;
+    }
+
+    function resetProjectVideo() {
+      projectVideo.pause();
+      projectVideo.removeAttribute("src");
+      projectVideo.hidden = true;
+      videoPlaceholder.hidden = false;
+      projectVideo.load();
+    }
+
+    function scrollToTarget(target) {
+      target.scrollIntoView({
+        behavior: prefersReducedMotion.matches ? "auto" : "smooth",
+        block: "start"
+      });
+    }
+
+    function activateView(target) {
+      document.querySelectorAll(".view").forEach(function (view) {
+        view.classList.toggle("is-active", view === target);
+      });
+    }
+
+    function updateRouteNav(routeName) {
+      document.querySelectorAll("[data-route]").forEach(function (link) {
+        const isCurrent = link.getAttribute("data-route") === routeName;
+        if (isCurrent) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    function getProjectName(projectId) {
+      return projects[projectId]?.name || projectRoutes.customCases[projectId]?.name || "Next project";
+    }
+
+    function selectChapter(index) {
+      const project = projects[currentProjectId];
+      const chapter = project.chapters[index];
+      if (!chapter) return;
+      currentChapter = index;
+
+      document.querySelectorAll(".chapter-card").forEach(function (card, cardIndex) {
+        card.classList.toggle("is-active", cardIndex === index);
+        card.setAttribute("aria-pressed", String(cardIndex === index));
+      });
+
+      const chapterNumber = String(index + 1).padStart(2, "0");
+      setText("focus-label", "Chapter " + chapterNumber + " / " + chapter.name);
+      setText("focus-title", chapter.focus);
+      setText("focus-description", chapter.detail);
+
+      const list = document.getElementById("evidence-list");
+      list.innerHTML = "";
+      chapter.evidence.forEach(function (item) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+    }
+
+    function renderChapterCards(project) {
+      const grid = document.getElementById("chapter-grid");
+      grid.innerHTML = "";
+
+      project.chapters.forEach(function (chapter, index) {
+        const number = String(index + 1).padStart(2, "0");
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "chapter-card";
+        card.setAttribute("aria-pressed", "false");
+        card.setAttribute("aria-label", "查看 Chapter " + number + "：" + chapter.name);
+
+        const copy = makeElement("span", "chapter-copy");
+        copy.appendChild(makeElement("span", "chapter-number", "Chapter " + number + " / " + chapter.name));
+        copy.appendChild(makeElement("h3", "", chapter.title));
+        copy.appendChild(makeElement("p", "", chapter.description));
+
+        const preview = makeElement("span", "chapter-preview");
+        preview.setAttribute("aria-hidden", "true");
+        const previewWindow = makeElement("span", "preview-window");
+        const previewTop = makeElement("span", "preview-top");
+        previewTop.appendChild(document.createElement("i"));
+        previewTop.appendChild(document.createElement("i"));
+        previewTop.appendChild(document.createElement("i"));
+        previewWindow.appendChild(previewTop);
+        previewWindow.appendChild(makeElement("span", "preview-line accent"));
+        previewWindow.appendChild(makeElement("span", "preview-line"));
+        previewWindow.appendChild(makeElement("span", "preview-line short"));
+        previewWindow.appendChild(makeElement("span", "preview-tag", "View product note ->"));
+        preview.appendChild(previewWindow);
+
+        card.appendChild(copy);
+        card.appendChild(preview);
+        card.addEventListener("click", function () { selectChapter(index); });
+        grid.appendChild(card);
+      });
+    }
+
+    function getLogicNodeIdFromElement(node, project) {
+      const dataId = node.getAttribute("data-id") || "";
+      const elementId = node.id || "";
+      if (dataId && project.logicNotes[dataId]) return dataId;
+      return Object.keys(project.logicNotes).find(function (nodeId) {
+        return elementId.includes("-" + nodeId + "-");
+      });
+    }
+
+    function prepareMermaidNodes(project) {
+      document.querySelectorAll("#mermaid-diagram .node").forEach(function (node) {
+        const nodeId = getLogicNodeIdFromElement(node, project);
+        const note = nodeId ? project.logicNotes[nodeId] : null;
+        if (!note) return;
+
+        node.setAttribute("role", "button");
+        node.setAttribute("tabindex", "0");
+        node.setAttribute("aria-label", "查看逻辑节点：" + note.title);
+        node.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          selectLogicNode(nodeId);
+        });
+      });
+    }
+
+    function selectLogicNode(nodeId) {
+      const project = projects[currentProjectId];
+      const note = project && project.logicNotes ? project.logicNotes[nodeId] : null;
+      if (!note) return;
+
+      setText("node-detail-label", note.label);
+      setText("node-detail-title", note.title);
+      setText("node-detail-description", note.description);
+      setText("node-detail-thinking", note.thinking);
+      setText("node-detail-evidence", note.evidence);
+
+      document.querySelectorAll("#mermaid-diagram .node").forEach(function (node) {
+        node.classList.toggle("is-selected", getLogicNodeIdFromElement(node, project) === nodeId);
+      });
+    }
+
+    window.handleMermaidNode = function (nodeId) {
+      selectLogicNode(nodeId);
+    };
+
+    let logicRenderVersion = 0;
+    let methodRenderVersion = 0;
+
+    async function renderMethodDiagram() {
+      const host = document.getElementById("method-diagram");
+      if (!host) return;
+
+      const renderVersion = ++methodRenderVersion;
+      host.innerHTML = '<span class="mermaid-loading">Rendering product method map…</span>';
+
+      if (!window.portfolioMermaid) return;
+
+      try {
+        const result = await window.portfolioMermaid.render("portfolio-method-" + renderVersion, methodDiagramSource);
+        if (renderVersion !== methodRenderVersion || document.body.getAttribute("data-view") !== "method") return;
+        host.innerHTML = result.svg;
+        if (result.bindFunctions) result.bindFunctions(host);
+      } catch (error) {
+        console.error("Method diagram render failed", error);
+        host.innerHTML = '<span class="mermaid-loading">方法流程图暂时无法渲染，请刷新页面重试。</span>';
+      }
+    }
+
+    async function renderLogic(project) {
+      setText("logic-title", project.logicTitle);
+      setText("logic-description", project.logicDescription);
+      selectLogicNode(project.logicInitial);
+
+      const host = document.getElementById("mermaid-diagram");
+      const renderVersion = ++logicRenderVersion;
+      host.innerHTML = '<span class="mermaid-loading">Rendering interactive system map…</span>';
+
+      if (!window.portfolioMermaid) return;
+
+      try {
+        const result = await window.portfolioMermaid.render("portfolio-logic-" + renderVersion, project.mermaid);
+        if (renderVersion !== logicRenderVersion || projects[currentProjectId] !== project) return;
+        host.innerHTML = result.svg;
+        if (result.bindFunctions) result.bindFunctions(host);
+        prepareMermaidNodes(project);
+        selectLogicNode(project.logicInitial);
+      } catch (error) {
+        console.error("Mermaid render failed", error);
+        host.innerHTML = '<span class="mermaid-loading">逻辑链路图暂时无法渲染，请刷新页面重试。</span>';
+      }
+    }
+
+    function showHome() {
+      document.body.setAttribute("data-view", "home");
+      document.title = "Ryan — AI Product Portfolio";
+      resetProjectVideo();
+      activateView(homeView);
+      updateRouteNav("");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function showSection(sectionName) {
+      const sections = {
+        work: { view: workView, title: "作品 — Ryan Portfolio" },
+        method: { view: methodView, title: "方法 — Ryan Portfolio" },
+        about: { view: aboutView, title: "关于 Ryan — AI Product Manager" }
+      };
+      const section = sections[sectionName] || sections.work;
+      document.body.setAttribute("data-view", sectionName);
+      document.title = section.title;
+      resetProjectVideo();
+      activateView(section.view);
+      updateRouteNav(sectionName);
+      if (sectionName === "method") renderMethodDiagram();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function showCustomCase(projectId) {
+      const project = projectRoutes.customCases[projectId];
+      if (!project) return false;
+
+      document.body.setAttribute("data-view", projectId);
+      document.title = project.title;
+      resetProjectVideo();
+      activateView(project.view);
+      updateRouteNav("");
+      if (project.setup) project.setup();
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return true;
+    }
+
+    function showProject(projectId) {
+      currentProjectId = projects[projectId] ? projectId : "norm-agent";
+      const project = projects[currentProjectId];
+
+      document.body.setAttribute("data-view", "detail");
+      document.title = project.name + " — Ryan Portfolio";
+      setText("detail-label", project.label);
+      setText("detail-headline", project.headline);
+      const subheadline = document.createElement("span");
+      subheadline.id = "detail-subheadline";
+      subheadline.textContent = project.subheadline;
+      document.getElementById("detail-headline").appendChild(subheadline);
+      setText("detail-summary", project.summary);
+      setText("fact-role", project.role);
+      setText("fact-users", project.users);
+      setText("fact-status", project.status);
+      setText("fact-focus", project.focus);
+      setText("window-title", project.name + " · Product walkthrough");
+      setText("placeholder-title", project.name + " / 完整演示视频");
+      document.querySelector(".demo-stage").style.setProperty("--demo-bg", project.stage);
+
+      resetProjectVideo();
+      if (project.video) {
+        projectVideo.src = project.video;
+        projectVideo.setAttribute("aria-label", project.name + "完整演示视频");
+        projectVideo.hidden = false;
+        videoPlaceholder.hidden = true;
+      }
+
+      renderLogic(project);
+      renderChapterCards(project);
+      selectChapter(0);
+
+      const nextLink = document.getElementById("next-project");
+      nextLink.href = "#project/" + project.next;
+      setText("next-title", getProjectName(project.next));
+
+      activateView(projectView);
+      updateRouteNav("");
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function route() {
+      const hash = window.location.hash || "#home";
+      if (hash.startsWith("#project/")) {
+        const projectId = hash.replace("#project/", "");
+        if (!showCustomCase(projectId)) showProject(projectId);
+      }
+      else if (hash === "#work") showSection("work");
+      else if (hash === "#method") showSection("method");
+      else if (hash === "#about") showSection("about");
+      else showHome();
+    }
+
+    window.addEventListener("hashchange", route);
+    document.querySelectorAll("[data-scroll]").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        event.preventDefault();
+        const target = document.getElementById(link.getAttribute("data-scroll"));
+        if (target) scrollToTarget(target);
+      });
+    });
+    window.addEventListener("keydown", function (event) {
+      const view = document.body.getAttribute("data-view");
+      if (event.key === "Escape" && (view === "detail" || view === "jammate")) window.location.hash = "work";
+    });
+    document.addEventListener("portfolio-mermaid-ready", function () {
+      if (document.body.getAttribute("data-view") === "detail") renderLogic(projects[currentProjectId]);
+      if (document.body.getAttribute("data-view") === "method") renderMethodDiagram();
+      if (document.body.getAttribute("data-view") === "jammate") renderJammateDiagram();
+    });
+    route();
+  </script>
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      theme: "base",
+      fontFamily: "Inter, PingFang SC, Microsoft YaHei, system-ui, sans-serif",
+      flowchart: {
+        useMaxWidth: true,
+        curve: "basis",
+        htmlLabels: false,
+        nodeSpacing: 36,
+        rankSpacing: 48
+      },
+      themeVariables: {
+        background: "#f3f7fc",
+        primaryColor: "#e7efff",
+        primaryTextColor: "#17233c",
+        primaryBorderColor: "#7d9fea",
+        lineColor: "#7790b5",
+        secondaryColor: "#dce8ff",
+        tertiaryColor: "#eef4fb",
+        fontSize: "14px"
+      }
+    });
+
+    window.portfolioMermaid = mermaid;
+    document.dispatchEvent(new CustomEvent("portfolio-mermaid-ready"));
+  </script>
+</body>
+</html>"code-agent": {
         label: "Agent Harness · Product System",
         name: "DeepSeek Code Agent",
         headline: "让长任务变得可见、可控、可恢复。",
