@@ -1983,9 +1983,9 @@
 
     .phone-demo-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(18px, 3.2vw, 44px);
-      max-width: 920px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(28px, 5vw, 60px);
+      max-width: 680px;
       margin: 0 auto;
     }
 
@@ -2000,7 +2000,7 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      width: min(100%, 270px);
+      width: min(100%, 300px);
       color: #637794;
       font-size: 9px;
       letter-spacing: .08em;
@@ -2017,27 +2017,14 @@
 
     .phone-shell {
       position: relative;
-      width: min(100%, 270px);
-      aspect-ratio: 9 / 19.5;
-      padding: 8px;
+      width: min(100%, 300px);
+      aspect-ratio: 540 / 1159;
+      padding: 5px;
       overflow: hidden;
-      background: #17253b;
-      border: 1px solid rgba(20,35,57,.45);
-      border-radius: clamp(26px, 3vw, 38px);
-      box-shadow: 0 28px 54px rgba(40,67,108,.2), inset 0 0 0 1px rgba(255,255,255,.1);
-    }
-
-    .phone-shell::before {
-      content: "";
-      position: absolute;
-      z-index: 4;
-      top: 13px;
-      left: 50%;
-      width: 31%;
-      height: 17px;
-      background: #17253b;
-      border-radius: 999px;
-      transform: translateX(-50%);
+      background: #f7faff;
+      border: 1px solid rgba(40,67,108,.36);
+      border-radius: clamp(22px, 2.6vw, 34px);
+      box-shadow: 0 28px 54px rgba(40,67,108,.18);
     }
 
     .phone-screen {
@@ -2050,7 +2037,7 @@
         linear-gradient(90deg, rgba(79,124,255,.075) 1px, transparent 1px),
         linear-gradient(155deg, #f6f9fd 0%, #dce8f7 100%);
       background-size: 32px 32px;
-      border-radius: clamp(20px, 2.5vw, 31px);
+      border-radius: clamp(18px, 2.2vw, 29px);
     }
 
     .phone-video {
@@ -2059,69 +2046,8 @@
       z-index: 3;
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      background: #dfe8f4;
-    }
-
-    .phone-placeholder {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      padding: 30px 18px 24px;
-      text-align: center;
-    }
-
-    .phone-placeholder[hidden] { display: none; }
-
-    .phone-placeholder::before,
-    .phone-placeholder::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 47%;
-      border: 1px solid rgba(79,124,255,.2);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .phone-placeholder::before { width: 76%; aspect-ratio: 1; }
-    .phone-placeholder::after { width: 48%; aspect-ratio: 1; }
-    .phone-placeholder > span { position: relative; z-index: 1; }
-
-    .phone-placeholder-index {
-      display: grid;
-      place-items: center;
-      width: 48px;
-      aspect-ratio: 1;
-      margin-bottom: 20px;
-      color: var(--white);
-      background: var(--signal);
-      border-radius: 50%;
-      font-size: 12px;
-      letter-spacing: .08em;
-    }
-
-    .phone-placeholder-kicker {
-      margin-bottom: 7px;
-      color: #7183a0;
-      font-size: 8px;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-    }
-
-    .phone-placeholder-title {
-      max-width: 170px;
-      font-size: clamp(16px, 1.7vw, 22px);
-      line-height: 1.15;
-      letter-spacing: -.03em;
-    }
-
-    .phone-placeholder-note {
-      margin-top: 12px;
-      color: #7183a0;
-      font-size: 9px;
+      object-fit: contain;
+      background: #f4f4f4;
     }
 
     .section { padding-top: 116px; }
@@ -2663,7 +2589,7 @@
       .fact:nth-child(3) { padding-left: 0; }
       .demo-stage { padding: 20px 12px; }
       .phone-demo-grid {
-        grid-template-columns: repeat(3, minmax(220px, 1fr));
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
         gap: 18px;
         max-width: none;
         overflow-x: auto;
@@ -2745,18 +2671,12 @@
 
             <section class="demo-stage" id="jammate-demo">
               <div class="content">
-                <div class="phone-demo-grid" aria-label="Jammate 三段手机录屏展示区">
+                <div class="phone-demo-grid" aria-label="Jammate 两段手机录屏展示区">
                   <article class="phone-demo-card">
                     <header class="phone-demo-meta"><span>01 / Score Agent</span><strong>曲谱生成</strong></header>
                     <div class="phone-shell">
                       <div class="phone-screen">
-                        <video class="phone-video" id="jammate-video-score" aria-label="Jammate 曲谱生成 Agent 演示视频" controls playsinline preload="metadata" hidden></video>
-                        <div class="phone-placeholder" id="jammate-placeholder-score">
-                          <span class="phone-placeholder-index">01</span>
-                          <span class="phone-placeholder-kicker">Mobile recording</span>
-                          <span class="phone-placeholder-title">曲谱生成 Agent</span>
-                          <span class="phone-placeholder-note">手机录屏待接入</span>
-                        </div>
+                        <video class="phone-video" id="jammate-video-score" aria-label="Jammate 曲谱生成 Agent 演示视频" src="assets/videos/jammate-score-agent.mp4" controls playsinline preload="metadata"></video>
                       </div>
                     </div>
                   </article>
@@ -2764,27 +2684,7 @@
                     <header class="phone-demo-meta"><span>02 / Accompaniment</span><strong>动态伴奏</strong></header>
                     <div class="phone-shell">
                       <div class="phone-screen">
-                        <video class="phone-video" id="jammate-video-accompaniment" aria-label="Jammate 动态伴奏 Agent 演示视频" controls playsinline preload="metadata" hidden></video>
-                        <div class="phone-placeholder" id="jammate-placeholder-accompaniment">
-                          <span class="phone-placeholder-index">02</span>
-                          <span class="phone-placeholder-kicker">Mobile recording</span>
-                          <span class="phone-placeholder-title">动态伴奏 Agent</span>
-                          <span class="phone-placeholder-note">手机录屏待接入</span>
-                        </div>
-                      </div>
-                    </div>
-                  </article>
-                  <article class="phone-demo-card">
-                    <header class="phone-demo-meta"><span>03 / Practice Agent</span><strong>练习对话</strong></header>
-                    <div class="phone-shell">
-                      <div class="phone-screen">
-                        <video class="phone-video" id="jammate-video-practice" aria-label="Jammate 练习对话 Agent 演示视频" controls playsinline preload="metadata" hidden></video>
-                        <div class="phone-placeholder" id="jammate-placeholder-practice">
-                          <span class="phone-placeholder-index">03</span>
-                          <span class="phone-placeholder-kicker">Mobile recording</span>
-                          <span class="phone-placeholder-title">练习对话 Agent</span>
-                          <span class="phone-placeholder-note">手机录屏待接入</span>
-                        </div>
+                        <video class="phone-video" id="jammate-video-accompaniment" aria-label="Jammate 动态伴奏 Agent 演示视频" src="assets/videos/jammate-accompaniment-agent.mp4" controls playsinline preload="metadata"></video>
                       </div>
                     </div>
                   </article>
