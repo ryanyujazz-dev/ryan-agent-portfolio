@@ -1626,7 +1626,7 @@
       .logic-viewer { padding: 8px; }
       .logic-viewer-bar { gap: 8px; padding-left: 10px; }
       .logic-viewer-title { font-size: 11px; }
-      .logic-viewer-zoom { display: none; }
+      .logic-viewer-zoom { min-width: 34px; font-size: 9px; }
       .logic-viewer-button { padding: 7px 8px; }
       .logic-viewer-hint { font-size: 9px; }
       .logic-node-detail { grid-template-columns: 1fr; }
@@ -2887,7 +2887,7 @@
     <div class="logic-viewer-viewport" id="logic-viewer-viewport" aria-label="可缩放和拖动的项目逻辑图">
       <div class="logic-viewer-stage" id="logic-viewer-stage"></div>
     </div>
-    <p class="logic-viewer-hint">滚轮缩放 · 左键拖动画布 · Esc 关闭</p>
+    <p class="logic-viewer-hint">滚轮 / 双指缩放 · 鼠标 / 单指拖动画布 · Esc 关闭</p>
   </div>
 
   <script>
@@ -3315,6 +3315,11 @@
       dragging: false,
       moved: false,
       pointerId: null,
+      pointers: new Map(),
+      pinching: false,
+      pinchLastDistance: 0,
+      pinchLastCenterX: 0,
+      pinchLastCenterY: 0,
       scale: 1,
       lastX: 0,
       lastY: 0,
@@ -3839,6 +3844,11 @@
     }
 
     function resetLogicViewer() {
+      logicViewerState.pointers.clear();
+      logicViewerState.pinching = false;
+      logicViewerState.dragging = false;
+      logicViewerState.pointerId = null;
+      logicViewerViewport.classList.remove("is-dragging");
       logicViewerState.scale = 1;
       logicViewerState.currentViewBox = logicViewerState.baseViewBox
         ? { ...logicViewerState.baseViewBox }
@@ -3857,11 +3867,98 @@
       return point.matrixTransform(matrix.inverse());
     }
 
+    function clampLogicViewerScale(scale) {
+      return Math.min(4, Math.max(.5, scale));
+    }
+
+    function zoomLogicViewerAt(clientX, clientY, nextScale) {
+      const pointer = pointInLogicViewerSvg(clientX, clientY);
+      const base = logicViewerState.baseViewBox;
+      const current = logicViewerState.currentViewBox;
+      if (!pointer || !base || !current) return false;
+      const clampedScale = clampLogicViewerScale(nextScale);
+      const nextWidth = base.width / clampedScale;
+      const nextHeight = base.height / clampedScale;
+      const ratio = nextWidth / current.width;
+      logicViewerState.currentViewBox = {
+        x: pointer.x - (pointer.x - current.x) * ratio,
+        y: pointer.y - (pointer.y - current.y) * ratio,
+        width: nextWidth,
+        height: nextHeight
+      };
+      logicViewerState.scale = clampedScale;
+      applyLogicViewerViewBox();
+      return true;
+    }
+
+    function getLogicViewerPointerPair() {
+      return Array.from(logicViewerState.pointers.values()).slice(0, 2);
+    }
+
+    function getLogicViewerPinchGeometry() {
+      const pair = getLogicViewerPointerPair();
+      if (pair.length < 2) return null;
+      const deltaX = pair[1].x - pair[0].x;
+      const deltaY = pair[1].y - pair[0].y;
+      return {
+        distance: Math.max(1, Math.hypot(deltaX, deltaY)),
+        centerX: (pair[0].x + pair[1].x) / 2,
+        centerY: (pair[0].y + pair[1].y) / 2
+      };
+    }
+
+    function beginLogicViewerPinch() {
+      const geometry = getLogicViewerPinchGeometry();
+      if (!geometry) return;
+      logicViewerState.pinching = true;
+      logicViewerState.dragging = false;
+      logicViewerState.pointerId = null;
+      logicViewerState.pinchLastDistance = geometry.distance;
+      logicViewerState.pinchLastCenterX = geometry.centerX;
+      logicViewerState.pinchLastCenterY = geometry.centerY;
+      logicViewerViewport.classList.add("is-dragging");
+    }
+
+    function updateLogicViewerPinch() {
+      const geometry = getLogicViewerPinchGeometry();
+      if (!geometry) return;
+      if (!logicViewerState.pinching) {
+        beginLogicViewerPinch();
+        return;
+      }
+
+      const distanceRatio = geometry.distance / logicViewerState.pinchLastDistance;
+      const nextScale = logicViewerState.scale * distanceRatio;
+      const movedCenter = Math.abs(geometry.centerX - logicViewerState.pinchLastCenterX)
+        + Math.abs(geometry.centerY - logicViewerState.pinchLastCenterY);
+      if (Math.abs(distanceRatio - 1) > .002 || movedCenter > 1) logicViewerState.moved = true;
+
+      if (zoomLogicViewerAt(geometry.centerX, geometry.centerY, nextScale)) {
+        const previousCenter = pointInLogicViewerSvg(
+          logicViewerState.pinchLastCenterX,
+          logicViewerState.pinchLastCenterY
+        );
+        const currentCenter = pointInLogicViewerSvg(geometry.centerX, geometry.centerY);
+        const viewBox = logicViewerState.currentViewBox;
+        if (previousCenter && currentCenter && viewBox) {
+          viewBox.x += previousCenter.x - currentCenter.x;
+          viewBox.y += previousCenter.y - currentCenter.y;
+          applyLogicViewerViewBox();
+        }
+      }
+
+      logicViewerState.pinchLastDistance = geometry.distance;
+      logicViewerState.pinchLastCenterX = geometry.centerX;
+      logicViewerState.pinchLastCenterY = geometry.centerY;
+    }
+
     function closeLogicViewer(restoreFocus) {
       if (logicViewer.hidden) return;
       logicViewerRenderVersion += 1;
       logicViewer.hidden = true;
       logicViewerViewport.classList.remove("is-dragging");
+      logicViewerState.pointers.clear();
+      logicViewerState.pinching = false;
       logicViewerState.dragging = false;
       logicViewerState.pointerId = null;
       document.body.classList.remove("logic-viewer-open");
@@ -3913,37 +4010,39 @@
     logicViewerViewport.addEventListener("wheel", function (event) {
       if (logicViewer.hidden) return;
       event.preventDefault();
-      const pointer = pointInLogicViewerSvg(event.clientX, event.clientY);
-      const base = logicViewerState.baseViewBox;
-      const current = logicViewerState.currentViewBox;
-      if (!pointer || !base || !current) return;
-      const nextScale = Math.min(4, Math.max(.5, logicViewerState.scale * Math.exp(-event.deltaY * .0015)));
-      const nextWidth = base.width / nextScale;
-      const nextHeight = base.height / nextScale;
-      const ratio = nextWidth / current.width;
-      logicViewerState.currentViewBox = {
-        x: pointer.x - (pointer.x - current.x) * ratio,
-        y: pointer.y - (pointer.y - current.y) * ratio,
-        width: nextWidth,
-        height: nextHeight
-      };
-      logicViewerState.scale = nextScale;
-      applyLogicViewerViewBox();
+      zoomLogicViewerAt(
+        event.clientX,
+        event.clientY,
+        logicViewerState.scale * Math.exp(-event.deltaY * .0015)
+      );
     }, { passive: false });
 
     logicViewerViewport.addEventListener("pointerdown", function (event) {
       if (event.button !== 0 || logicViewer.hidden) return;
+      logicViewerState.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      logicViewerViewport.setPointerCapture(event.pointerId);
+      if (logicViewerState.pointers.size >= 2) {
+        beginLogicViewerPinch();
+        event.preventDefault();
+        return;
+      }
       logicViewerState.dragging = true;
       logicViewerState.moved = false;
       logicViewerState.pointerId = event.pointerId;
       logicViewerState.lastX = event.clientX;
       logicViewerState.lastY = event.clientY;
       logicViewerViewport.classList.add("is-dragging");
-      logicViewerViewport.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
 
     logicViewerViewport.addEventListener("pointermove", function (event) {
+      if (!logicViewerState.pointers.has(event.pointerId)) return;
+      logicViewerState.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (logicViewerState.pointers.size >= 2 || logicViewerState.pinching) {
+        updateLogicViewerPinch();
+        event.preventDefault();
+        return;
+      }
       if (!logicViewerState.dragging || event.pointerId !== logicViewerState.pointerId) return;
       const deltaX = event.clientX - logicViewerState.lastX;
       const deltaY = event.clientY - logicViewerState.lastY;
@@ -3960,17 +4059,34 @@
       applyLogicViewerViewBox();
     });
 
-    function finishLogicViewerDrag(event) {
-      if (!logicViewerState.dragging || event.pointerId !== logicViewerState.pointerId) return;
+    function finishLogicViewerPointer(event) {
+      if (!logicViewerState.pointers.has(event.pointerId)) return;
+      logicViewerState.pointers.delete(event.pointerId);
+      if (logicViewerViewport.hasPointerCapture(event.pointerId)) logicViewerViewport.releasePointerCapture(event.pointerId);
+
+      if (logicViewerState.pointers.size >= 2) {
+        beginLogicViewerPinch();
+        return;
+      }
+
+      logicViewerState.pinching = false;
+      if (logicViewerState.pointers.size === 1) {
+        const remaining = logicViewerState.pointers.entries().next().value;
+        logicViewerState.dragging = true;
+        logicViewerState.pointerId = remaining[0];
+        logicViewerState.lastX = remaining[1].x;
+        logicViewerState.lastY = remaining[1].y;
+        return;
+      }
+
       logicViewerState.dragging = false;
       logicViewerState.suppressClick = logicViewerState.moved;
       logicViewerState.pointerId = null;
       logicViewerViewport.classList.remove("is-dragging");
-      if (logicViewerViewport.hasPointerCapture(event.pointerId)) logicViewerViewport.releasePointerCapture(event.pointerId);
     }
 
-    logicViewerViewport.addEventListener("pointerup", finishLogicViewerDrag);
-    logicViewerViewport.addEventListener("pointercancel", finishLogicViewerDrag);
+    logicViewerViewport.addEventListener("pointerup", finishLogicViewerPointer);
+    logicViewerViewport.addEventListener("pointercancel", finishLogicViewerPointer);
     logicViewerViewport.addEventListener("click", function (event) {
       if (!logicViewerState.suppressClick) return;
       logicViewerState.suppressClick = false;
