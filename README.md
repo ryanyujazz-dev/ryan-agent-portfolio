@@ -9,9 +9,9 @@ AI 产品经理作品集，聚焦 Agent 产品化、可信 RAG、生成式工作
 
 ## 项目内容
 
+- DeepCreator Code Agent
 - 建筑规范 Agent
 - 建筑生图工作台
-- DeepCreator Code Agent
 - Jammate Music Agent
 
 网站采用原生 HTML、CSS 与 JavaScript 构建；项目流程图由 Mermaid 渲染。

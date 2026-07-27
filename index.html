@@ -179,35 +179,12 @@
       box-shadow: 0 35px 80px rgba(49,95,184,.2);
     }
 
-    .portrait::before,
-    .portrait::after {
-      content: "";
-      position: absolute;
-      border: 1px solid rgba(255,255,255,.34);
-      border-radius: 50%;
-    }
-
-    .portrait::before { inset: 11%; }
-    .portrait::after { width: 46%; aspect-ratio: 1; right: -8%; bottom: -5%; }
-    .portrait-letter {
-      position: relative;
-      z-index: 1;
-      font-size: clamp(112px, 17vw, 220px);
-      font-weight: 400;
-      line-height: 1;
-      letter-spacing: -.09em;
-      transform: translateX(-.04em);
-    }
-
-    .portrait-note {
-      position: absolute;
-      left: 9%;
-      bottom: 8%;
-      z-index: 2;
-      font-size: 9px;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      opacity: .72;
+    .portrait-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 42%;
     }
 
     .landing-menu {
@@ -1688,7 +1665,7 @@
     <section class="view" id="home-view" aria-labelledby="home-title">
       <div class="landing-shell">
         <div class="landing-core">
-          <div class="portrait" role="img" aria-label="Ryan 的头像标识"><span class="portrait-letter">R</span><span class="portrait-note">Ryan / Portrait</span></div>
+          <div class="portrait"><img class="portrait-image" src="assets/images/ryan-profile.png" alt="Ryan 的个人照片" width="1035" height="1294" decoding="async" fetchpriority="high"></div>
           <nav class="landing-menu" aria-label="首页入口">
             <a class="landing-link" href="#work"><span class="landing-index">01</span><span class="landing-label" id="home-title">作品</span><span class="landing-arrow" aria-hidden="true">›</span></a>
             <a class="landing-link" href="#method"><span class="landing-index">02</span><span class="landing-label">方法</span><span class="landing-arrow" aria-hidden="true">›</span></a>
@@ -1707,9 +1684,9 @@
           </section>
 
           <nav class="projects" aria-label="项目列表">
-            <a class="project-link" href="#project/norm-agent"><span class="project-number">01</span><span><span class="project-name">建筑规范<br>Agent</span><span class="project-description">从规范检索到条文引用与合规校验，完成院内真实业务闭环。</span></span><span class="project-type">Enterprise AI<br>Trust & RAG</span><span class="project-arrow" aria-hidden="true">›</span></a>
-            <a class="project-link" href="#project/gen-studio"><span class="project-number">02</span><span><span class="project-name">建筑生图<br>工作台</span><span class="project-description">Agent 自主在无限画布上建卡片、连线、触发生成——每一步可见、可确认、可迭代。</span></span><span class="project-type">Generative AI<br>Agentic Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
-            <a class="project-link" href="#project/code-agent"><span class="project-number">03</span><span><span class="project-name">DeepCreator<br>Code Agent</span><span class="project-description">围绕计划、工具执行、过程可控、状态恢复与评测构建 Agent 工作台。</span></span><span class="project-type">Agent Harness<br>Product System</span><span class="project-arrow" aria-hidden="true">›</span></a>
+            <a class="project-link" href="#project/code-agent"><span class="project-number">01</span><span><span class="project-name">DeepCreator<br>Code Agent</span><span class="project-description">围绕计划、工具执行、过程可控、状态恢复与评测构建 Agent 工作台。</span></span><span class="project-type">Agent Harness<br>Product System</span><span class="project-arrow" aria-hidden="true">›</span></a>
+            <a class="project-link" href="#project/norm-agent"><span class="project-number">02</span><span><span class="project-name">建筑规范<br>Agent</span><span class="project-description">从规范检索到条文引用与合规校验，完成院内真实业务闭环。</span></span><span class="project-type">Enterprise AI<br>Trust & RAG</span><span class="project-arrow" aria-hidden="true">›</span></a>
+            <a class="project-link" href="#project/gen-studio"><span class="project-number">03</span><span><span class="project-name">建筑生图<br>工作台</span><span class="project-description">Agent 自主在无限画布上建卡片、连线、触发生成——每一步可见、可确认、可迭代。</span></span><span class="project-type">Generative AI<br>Agentic Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
             <a class="project-link" href="#project/jammate"><span class="project-number">04</span><span><span class="project-name">Jammate<br>Music Agent</span><span class="project-description">把音乐创作、动态伴奏和练习对话组织成三个可落地的 Agent 入口。</span></span><span class="project-type">AI Music<br>Agent Workflow</span><span class="project-arrow" aria-hidden="true">›</span></a>
           </nav>
         </div>
@@ -3261,7 +3238,7 @@
           TF: { label: "Tool Event", title: "activity.finished · tool", description: "工具成功、失败或取消后显式结束 Activity，并记录结果摘要和状态。", thinking: "项目没有独立 tool_end/tool_error 事件；它们由 activity.finished.status 与 error 表达。", evidence: "ToolPipeline 通过 finishActivity 写入 completed、failed 或 cancelled。" },
           US: { label: "Usage Event", title: "usage.changed", description: "Provider 返回 usage 后，Runtime 写入输入、输出和缓存命中 token。", thinking: "用量是独立可观察事实，不应混入回答文本或依赖前端估算。", evidence: "Runner 将 response.usage 持久化为 usage.changed。" }
         },
-        next: "jammate",
+        next: "norm-agent",
         chapters: [
           { name: "项目背景", title: "为什么模型会写代码，仍不等于产品可用？", description: "复杂任务中，用户无法只凭最终回答判断过程是否正确、改动是否安全、失败能否继续。", focus: "问题不在模型会不会，而在系统能不能托付。", detail: "从长任务中的不确定性切入，说明 Harness 为什么是 Agent 产品化的关键层。", evidence: ["普通聊天式代码助手的断点", "长任务中用户失去控制的时刻", "竞品 Codex / Claude Code 的关键机制"] },
           { name: "用户问题", title: "用户需要知道 Agent 正在做什么。", description: "目标、计划、工具执行、文件改动、验证结果与阻塞状态必须持续可见。", focus: "把控制感设计成连续反馈。", detail: "案例呈现用户在等待、检查、介入和恢复时分别需要哪些信息。", evidence: ["典型复杂编码任务旅程", "关键中间状态与可见性要求", "中止、修改计划与人工接管入口"] },
