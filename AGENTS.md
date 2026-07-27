@@ -7,7 +7,7 @@
 当前交付为静态作品集原型：
 
 - 项目文件夹：`ryan-agent-portfolio/`
-- 主文件：`ryan-agent-portfolio/ryan-agent-portfolio.html`
+- 主文件：`ryan-agent-portfolio/index.html`
 - 视频资源：`ryan-agent-portfolio/assets/videos/`
 - 技术形式：原生 HTML、CSS、JavaScript
 - 外部依赖：Mermaid 11 ESM CDN，仅用于项目逻辑链路图
@@ -112,7 +112,7 @@
 
 ## 内容与数据位置
 
-建筑规范 Agent、建筑生图工作台、DeepSeek Code Agent 三个通用模板项目的数据集中在 `const projects = { ... }` 中。Jammate 的完整案例内容直接位于 `ryan-agent-portfolio.html` 内的 `jammate-case-template`，交互初始化由 `setupJammateCase()` 和 `renderJammateDiagram()` 负责，路由配置位于 `projectRoutes.customCases`。
+建筑规范 Agent、建筑生图工作台、DeepSeek Code Agent 三个通用模板项目的数据集中在 `const projects = { ... }` 中。Jammate 的完整案例内容直接位于 `index.html` 内的 `jammate-case-template`，交互初始化由 `setupJammateCase()` 和 `renderJammateDiagram()` 负责，路由配置位于 `projectRoutes.customCases`。
 
 常用字段：
 
@@ -132,7 +132,7 @@
 
 新增完整案例页时还需要：
 
-1. 将案例 HTML、样式和交互直接整合进 `ryan-agent-portfolio.html`。
+1. 将案例 HTML、样式和交互直接整合进 `index.html`。
 2. 在作品页加入项目入口。
 3. 在 `projectRoutes.customCases` 中配置对应路由。
 4. 验证内嵌案例、返回作品入口、Mermaid 渲染和移动端高度。
@@ -163,4 +163,4 @@
 
 ## 交付方式
 
-完成修改后应交付更新后的 `ryan-agent-portfolio/ryan-agent-portfolio.html`。如果本文件中的规则与用户最新的明确要求冲突，以用户最新要求为准，并同步更新本 `AGENTS.md`。
+完成修改后应交付更新后的 `ryan-agent-portfolio/index.html`。如果本文件中的规则与用户最新的明确要求冲突，以用户最新要求为准，并同步更新本 `AGENTS.md`。
